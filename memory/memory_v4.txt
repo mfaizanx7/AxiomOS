@@ -1,0 +1,71 @@
+
+====================================
+   AXIOM OS - MEMORY STRESS TEST
+====================================
+Process PID: 3025
+Page size: 4096 bytes
+Memory threshold: 72 MB
+Maximum allocation: 128 MB
+
+Starting in 5 seconds...
+
+[STEP 1]
+Allocated Memory: 16 MB
+Peak RSS: 17.41 MB
+Minor Page Faults: 4215
+Major Page Faults: 0
+STATUS: NORMAL
+
+[STEP 2]
+Allocated Memory: 32 MB
+Peak RSS: 33.54 MB
+Minor Page Faults: 8314
+Major Page Faults: 0
+STATUS: NORMAL
+
+[STEP 3]
+Allocated Memory: 48 MB
+Peak RSS: 49.54 MB
+Minor Page Faults: 12410
+Major Page Faults: 0
+STATUS: NORMAL
+
+[STEP 4]
+Allocated Memory: 64 MB
+Peak RSS: 65.54 MB
+Minor Page Faults: 16506
+Major Page Faults: 0
+STATUS: NORMAL
+
+[STEP 5]
+Allocated Memory: 80 MB
+Peak RSS: 81.54 MB
+Minor Page Faults: 20602
+Major Page Faults: 0
+STATUS: THRESHOLD EXCEEDED
+
+[STEP 6]
+Allocated Memory: 96 MB
+Peak RSS: 97.54 MB
+Minor Page Faults: 24698
+Major Page Faults: 0
+STATUS: THRESHOLD EXCEEDED
+
+[STEP 7]
+Allocated Memory: 112 MB
+Peak RSS: 113.54 MB
+Minor Page Faults: 28794
+Major Page Faults: 0
+STATUS: THRESHOLD EXCEEDED
+
+[STEP 8]
+Allocated Memory: 128 MB
+Peak RSS: 129.54 MB
+Minor Page Faults: 32890
+Major Page Faults: 0
+STATUS: THRESHOLD EXCEEDED
+
+Holding allocated memory for 15 seconds...
+
+All allocated blocks released.
+Memory test completed successfully.

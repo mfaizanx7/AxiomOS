@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=AxiomOS
+Description=AxiomOS Custom Boot Theme
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/axiomos
+ScriptFile=/usr/share/plymouth/themes/axiomos/axiomos.script

@@ -1,0 +1,1 @@
+Linux oop-virtual-machine 6.12.1-G1-axiomos-v3 #4 SMP PREEMPT_DYNAMIC Fri Dec  4 13:22:45 PKT 2026 x86_64 x86_64 x86_64 GNU/Linux

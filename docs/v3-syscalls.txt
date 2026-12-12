@@ -1,0 +1,4 @@
+ffffffff8effd2f0 T __pfx___x64_sys_axiom_getprocinfo
+ffffffff8effd300 T __x64_sys_axiom_getprocinfo
+ffffffff8effd570 T __pfx___x64_sys_axiom_getgroupinfo
+ffffffff8effd580 T __x64_sys_axiom_getgroupinfo

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+width="64" height="64" viewBox="0 0 64 64">
+<rect x="3" y="3" width="58" height="58"
+rx="14" fill="#203449"/>
+<path d="M14 14V49H51"
+stroke="#94a3b8" stroke-width="3" fill="none"/>
+<rect x="20" y="34" width="7" height="12"
+rx="2" fill="#60a5fa"/>
+<rect x="31" y="25" width="7" height="21"
+rx="2" fill="#38bdf8"/>
+<rect x="42" y="16" width="7" height="30"
+rx="2" fill="#2dd4bf"/>
+</svg>

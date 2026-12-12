@@ -1,0 +1,46 @@
+========================================
+ AXIOM OS - INTEGRATED STRESS TEST
+========================================
+Kernel: 6.12.1-final-G1-axiomos
+Started: و 16:23:28 PKT ت 12 دسمبر 2026
+[START] Memory workload
+Memory workload PID: 6895
+[START] CPU scheduling workload
+[START] Concurrent system call validation
+[START] Device driver workload
+[START] Live subsystem monitoring
+
+All workloads launched.
+Waiting for completion...
+
+[PASS] Memory workload
+[PASS] CPU scheduling workload
+[PASS] Syscall worker 1
+[PASS] Syscall worker 2
+[PASS] Syscall worker 3
+[PASS] Syscall worker 4
+[PASS] Device driver workload
+[PASS] Subsystem monitoring
+
+===== POST-STRESS KERNEL CHECK =====
+[PASS] No new matching kernel crash signatures
+
+===== MEMORY THRESHOLD WARNINGS =====
++[ 1101.179574] AxiomOS: PID 6895 (memtest) exceeds 72 MB threshold
++[ 1105.219133] AxiomOS: PID 6895 (memtest) exceeds 72 MB threshold
++[ 1109.255692] AxiomOS: PID 6895 (memtest) exceeds 72 MB threshold
++[ 1113.287469] AxiomOS: PID 6895 (memtest) exceeds 72 MB threshold
++[ 1117.317164] AxiomOS: PID 6895 (memtest) exceeds 72 MB threshold
++[ 1121.345476] AxiomOS: PID 6895 (memtest) exceeds 72 MB threshold
+
+===== FINAL SYSTEM MEMORY =====
+               total        used        free      shared  buff/cache   available
+Mem:           3.8Gi       904Mi       1.8Gi        54Mi       1.2Gi       2.8Gi
+Swap:          2.1Gi          0B       2.1Gi
+
+========================================
+ Passed checks: 9
+ Failed checks: 0
+ Completed: و 16:24:17 PKT ت 12 دسمبر 2026
+ Results: /home/oop/AxiomOS/tests/stress_results/20261212_162325
+========================================

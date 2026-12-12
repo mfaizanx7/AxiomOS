@@ -1,0 +1,7 @@
+AXIOM OS - RR QUANTUM TEST
+
+Scheduling policy: SCHED_RR
+Priority: 20
+Expected quantum: 100 ms
+Actual quantum: 100.00 ms
+[PASS] Correct RR quantum

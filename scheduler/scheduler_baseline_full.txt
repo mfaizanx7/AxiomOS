@@ -1,0 +1,32 @@
+
+AXIOM OS - CPU SCHEDULING BENCHMARK
+All workers pinned to CPU 0
+
+========================================
+Policy: NORMAL
+Duration: 3 seconds
+========================================
+Worker   PID      Nice     RT-Prio  CPU-Time(s)  CPU-%      Iterations
+1        4527     -5       0        2.1669       72.23      249850000
+2        4528     0        0        0.7107       23.69      80660000
+3        4529     10       0        0.0768       2.56       8050000
+
+========================================
+Policy: RR - DIFFERENT PRIORITIES
+Duration: 3 seconds
+========================================
+Worker   PID      Nice     RT-Prio  CPU-Time(s)  CPU-%      Iterations
+3        4541     0        30       2.9951       99.84      293750000
+2        4540     0        20       0.0000       0.00       0
+1        4539     0        10       0.0000       0.00       0
+
+========================================
+Policy: RR - EQUAL PRIORITY
+Duration: 3 seconds
+========================================
+Worker   PID      Nice     RT-Prio  CPU-Time(s)  CPU-%      Iterations
+2        4570     0        20       0.9916       33.05      228320000
+1        4569     0        20       1.0044       33.48      207350000
+3        4571     0        20       1.0012       33.37      213360000
+
+Benchmark completed successfully.

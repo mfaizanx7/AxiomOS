@@ -1,0 +1,5769 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AxiomOS | Kernel Intelligence</title>
+
+<style>
+:root {
+    --bg: #080f1b;
+    --panel: #111c2c;
+    --border: #24354a;
+    --accent: #38e8b5;
+    --blue: #60a5fa;
+    --text: #e5edf7;
+    --muted: #91a4ba;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+header {
+    padding: 24px 32px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+h1 {
+    margin: 0;
+    color: var(--accent);
+    letter-spacing: 5px;
+    font-size: 30px;
+}
+
+h2 {
+    font-size: 16px;
+    margin: 0 0 18px;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+main {
+    max-width: 1600px;
+    margin: auto;
+    padding: 24px;
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.status {
+    color: var(--accent);
+    font-size: 13px;
+}
+
+button, input, select {
+    background: #172437;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    border-radius: 7px;
+}
+
+button { cursor: pointer; }
+
+button:hover {
+    border-color: var(--accent);
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    min-width: 0;
+}
+
+.label {
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.value {
+    font-size: 32px;
+    font-weight: 600;
+    margin: 12px 0;
+    color: var(--accent);
+}
+
+.small {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.bar {
+    background: #24354a;
+    height: 7px;
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 12px 0;
+}
+
+.fill {
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+    transition: width .4s;
+}
+
+.two-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+canvas {
+    width: 100%;
+    height: 190px;
+    display: block;
+}
+
+.stat {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+.stat:last-child { border: none; }
+
+.online { color: var(--accent); }
+.offline { color: #f87171; }
+
+.policy-row {
+    margin-bottom: 14px;
+}
+
+.policy-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+}
+
+.table-tools {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+.table-tools input {
+    flex: 1;
+    min-width: 160px;
+}
+
+.table-wrap {
+    max-height: 440px;
+    overflow: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+th {
+    position: sticky;
+    top: 0;
+    background: #18263a;
+    color: var(--muted);
+    text-align: left;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+tbody tr:hover {
+    background: #19283c;
+}
+
+footer {
+    padding: 25px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+@media(max-width: 950px) {
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 650px) {
+    .two-columns {
+        grid-template-columns: 1fr;
+    }
+
+    main { padding: 12px; }
+    .panel { padding: 14px; }
+    .value { font-size: 24px; }
+}
+</style>
+
+<style id="clickInspectStyle">
+
+#processTable tr {
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+#processTable tr:hover {
+    background: rgba(45, 212, 191, 0.10);
+}
+
+#processTable tr:hover td:first-child {
+    color: #2dd4bf;
+    font-weight: bold;
+}
+
+#inspectPid {
+    min-width: 220px;
+}
+
+#pidInspector {
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+#eventMonitor {
+    margin-bottom: 20px;
+}
+
+</style>
+
+
+<style id="axiomFinalStyle">
+
+html {
+    scroll-behavior: smooth;
+}
+
+#axiomNavigation {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 12px 20px;
+    background: #0b1420;
+    border-bottom: 1px solid #26394b;
+    box-shadow: 0 4px 15px #0003;
+}
+
+#axiomNavigation a {
+    text-decoration: none;
+    color: #94a3b8;
+    white-space: nowrap;
+    padding: 9px 14px;
+    font-size: 13px;
+    border-radius: 6px;
+    transition: background .2s, color .2s;
+}
+
+#axiomNavigation a:hover,
+#axiomNavigation a.active {
+    color: #5eead4;
+    background: #164e49;
+}
+
+section[id] {
+    scroll-margin-top: 85px;
+}
+
+#axiomBackTop {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 101;
+    background: #164e49;
+    color: #5eead4;
+    border: 1px solid #2dd4bf;
+    border-radius: 10px;
+    padding: 12px 16px;
+    cursor: pointer;
+    display: none;
+}
+
+@media(max-width:650px) {
+    #axiomNavigation {
+        padding: 8px;
+    }
+
+    #axiomNavigation a {
+        font-size: 12px;
+        padding: 8px 10px;
+    }
+
+    #benchmarkCards {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+</style>
+
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+
+<style id="axiomPremiumStyle">
+
+:root {
+    --bg: #070d18;
+    --panel: #101b2d;
+    --border: #25364b;
+    --accent: #2dd4bf;
+    --blue: #60a5fa;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+}
+
+body {
+    background:
+        radial-gradient(ellipse at 85% 0%, #102b3c, transparent 45%),
+        #070d18;
+}
+
+header {
+    background: linear-gradient(110deg, #0c1728, #102c37);
+    padding: 26px 32px;
+    border-bottom: 1px solid #2dd4bf55;
+}
+
+header h1 {
+    font-size: 34px;
+    letter-spacing: 7px;
+    text-shadow: 0 0 22px #2dd4bf44;
+}
+
+header img {
+    filter: drop-shadow(0 0 10px #2dd4bf55);
+}
+
+#axiomNavigation {
+    background: #0b1423;
+    border-bottom: 1px solid #25364b;
+}
+
+#axiomNavigation a {
+    border-radius: 8px;
+    transition: background .2s, color .2s;
+}
+
+#axiomNavigation a:hover {
+    background: #2dd4bf22;
+    color: #2dd4bf;
+}
+
+.panel {
+    background: linear-gradient(145deg, #142238, #0d1727);
+    border: 1px solid #293b52;
+    border-radius: 17px;
+    box-shadow: 0 8px 24px #00000025;
+    transition: border-color .2s;
+}
+
+.panel:hover {
+    border-color: #2dd4bf66;
+}
+
+.cards .panel {
+    position: relative;
+    overflow: hidden;
+    min-height: 145px;
+}
+
+.cards .panel::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 18px;
+    right: 18px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #2dd4bf, transparent);
+}
+
+.cards .value {
+    font-size: 38px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.cards .panel:nth-child(2) .value {
+    color: #60a5fa;
+}
+
+.cards .panel:nth-child(3) .value {
+    color: #a78bfa;
+}
+
+.cards .panel:nth-child(4) .value {
+    color: #34d399;
+}
+
+h2 {
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: .4px;
+}
+
+.bar {
+    height: 9px;
+    background: #070f1d;
+}
+
+.fill {
+    background: linear-gradient(90deg, #0d9488, #5eead4);
+    box-shadow: 0 0 10px #2dd4bf44;
+}
+
+button {
+    background: linear-gradient(145deg, #1d3047, #142236);
+    border-radius: 9px;
+    transition: border-color .2s, background .2s;
+}
+
+button:hover:not(:disabled) {
+    background: #173e46;
+    border-color: #2dd4bf;
+}
+
+input, select {
+    border-radius: 9px;
+}
+
+table tbody tr:hover {
+    background: #2dd4bf0c;
+}
+
+footer {
+    border-top: 1px solid #25364b;
+    background: #0b1423;
+    letter-spacing: 1px;
+}
+
+::selection {
+    background: #2dd4bf;
+    color: #070d18;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #30465e;
+    border-radius: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #080f1b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}
+
+</style>
+
+
+<style id="axiomCommandStyle">
+
+body {
+    padding-left: 190px;
+}
+
+#axiomNavigation {
+    position: fixed !important;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 190px;
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 5px;
+    padding: 18px 12px;
+    overflow-y: auto;
+    background: #0a1322;
+    border-right: 1px solid #26384d;
+    z-index: 1000;
+}
+
+#axiomNavigation a {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 12px;
+    font-size: 12px;
+    text-decoration: none;
+    color: #94a3b8;
+    border: 1px solid transparent;
+}
+
+#axiomNavigation a:hover,
+#axiomNavigation a.active {
+    color: #5eead4;
+    background: #14333c;
+    border-color: #2dd4bf33;
+}
+
+#axiomNavigation svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+}
+
+.axiom-sidebar-brand {
+    text-align: center;
+    padding: 5px 0 20px;
+    border-bottom: 1px solid #26384d;
+    margin-bottom: 12px;
+}
+
+.axiom-sidebar-brand img {
+    width: 60px;
+    height: 60px;
+}
+
+.axiom-sidebar-brand strong {
+    display: block;
+    color: #2dd4bf;
+    letter-spacing: 4px;
+    font-size: 16px;
+    margin: 8px 0;
+}
+
+.axiom-sidebar-brand small {
+    color: #64748b;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+header {
+    padding: 18px 24px;
+}
+
+header h1 {
+    font-size: 26px;
+    letter-spacing: 5px;
+}
+
+main {
+    padding: 20px;
+}
+
+.toolbar strong {
+    font-size: 22px;
+    letter-spacing: -.4px;
+}
+
+.cards {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 12px;
+}
+
+.cards .panel {
+    padding: 14px;
+    min-height: 180px;
+}
+
+.cards .label {
+    font-size: 10px;
+    letter-spacing: .8px;
+}
+
+.cards .value {
+    font-size: 28px;
+}
+
+.axiom-gauge {
+    --progress: 0%;
+    --gauge-color: #2dd4bf;
+    width: 94px;
+    height: 94px;
+    margin: 14px auto;
+    padding: 7px;
+    border-radius: 50%;
+    background: conic-gradient(
+        var(--gauge-color) var(--progress),
+        #25364b var(--progress)
+    );
+}
+
+.axiom-gauge-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: #101b2d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.axiom-gauge .value {
+    font-size: 20px;
+    margin: 0;
+}
+
+#systemOverview .panel:nth-child(2)
+.axiom-gauge {
+    --gauge-color: #60a5fa;
+}
+
+#systemOverview .panel:nth-child(-n+2)
+.bar {
+    display: none;
+}
+
+#systemOverview .panel:nth-child(-n+2) {
+    text-align: center;
+}
+
+#systemOverview .panel:nth-child(n+3)
+.value {
+    margin-top: 35px;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+section {
+    scroll-margin-top: 20px;
+}
+
+#benchOutput {
+    font-family: monospace;
+    line-height: 1.6;
+}
+
+@media(max-width: 950px) {
+    .cards {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+@media(max-width: 700px) {
+    body {
+        padding-left: 0;
+    }
+
+    #axiomNavigation {
+        position: sticky !important;
+        top: 0;
+        width: 100%;
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 8px;
+    }
+
+    .axiom-sidebar-brand {
+        display: none;
+    }
+
+    #axiomNavigation a {
+        white-space: nowrap;
+    }
+
+    .two-columns {
+        grid-template-columns: 1fr;
+    }
+}
+
+</style>
+
+
+<style id="axiomArchitectureStyle">
+
+#axiomNavigation {
+    gap: 3px;
+    padding-top: 12px;
+}
+
+#axiomNavigation a {
+    padding: 9px 12px;
+}
+
+.axiom-sidebar-brand {
+    padding-bottom: 12px;
+    margin-bottom: 7px;
+}
+
+.axiom-sidebar-brand img {
+    width: 46px;
+    height: 46px;
+}
+
+#axiomArchitecture {
+    margin-bottom: 20px;
+    padding: 24px;
+    background:
+        radial-gradient(ellipse at center,
+        #12313d 0%, #0d1828 70%);
+}
+
+.arch-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.arch-heading h2 {
+    margin: 0 0 6px;
+    font-size: 20px;
+}
+
+.arch-node {
+    display: block;
+    max-width: 320px;
+    margin: auto;
+    padding: 16px;
+    text-align: center;
+    border: 1px solid #34516b;
+    border-radius: 12px;
+    background: #142438;
+    text-decoration: none;
+    color: #f1f5f9;
+}
+
+.arch-node strong {
+    display: block;
+    letter-spacing: 1px;
+    font-size: 13px;
+}
+
+.arch-node small {
+    display: block;
+    margin-top: 7px;
+    color: #94a3b8;
+}
+
+.arch-node:hover {
+    border-color: #2dd4bf;
+    background: #173640;
+}
+
+.arch-line {
+    width: 2px;
+    height: 25px;
+    margin: auto;
+    background: linear-gradient(#60a5fa,#2dd4bf);
+}
+
+.arch-core {
+    border: 1px solid #2dd4bf;
+    background: linear-gradient(145deg,#123c43,#122b38);
+    box-shadow: 0 0 25px #2dd4bf15;
+    padding: 22px;
+}
+
+.arch-core strong {
+    font-size: 22px;
+    color: #5eead4;
+    letter-spacing: 3px;
+}
+
+.arch-branches {
+    width: 100%;
+    height: 40px;
+    display: block;
+}
+
+.arch-subsystems {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 12px;
+}
+
+.arch-subsystems .arch-node {
+    width: 100%;
+    max-width: none;
+}
+
+.arch-status {
+    display: block;
+    margin-bottom: 10px;
+    color: #94a3b8;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+.arch-status.available {
+    color: #34d399;
+}
+
+.arch-status.unavailable {
+    color: #f87171;
+}
+
+.arch-value {
+    font-size: 23px;
+    font-weight: bold;
+    margin: 12px 0;
+}
+
+.arch-scheduler {
+    border-color: #60a5fa66;
+}
+
+.arch-memory {
+    border-color: #a78bfa66;
+}
+
+.arch-driver {
+    border-color: #fbbf2466;
+}
+
+.arch-scheduler .arch-value {
+    color: #60a5fa;
+}
+
+.arch-memory .arch-value {
+    color: #a78bfa;
+}
+
+.arch-driver .arch-value {
+    color: #fbbf24;
+}
+
+@media(max-width:700px) {
+    .arch-subsystems {
+        grid-template-columns: 1fr;
+    }
+
+    .arch-branches {
+        display: none;
+    }
+}
+
+</style>
+
+
+<style id="axiomDemoStyle">
+
+#axiomDemoCentre {
+    padding: 24px;
+    margin-bottom: 22px;
+}
+
+.demo-hero {
+    padding: 30px;
+    border: 1px solid #2dd4bf55;
+    border-radius: 16px;
+    background: radial-gradient(
+        ellipse at top right,
+        #164e55, #101b2d 65%
+    );
+    margin-bottom: 20px;
+}
+
+.demo-eyebrow {
+    color: #5eead4;
+    font-size: 10px;
+    letter-spacing: 4px;
+    font-weight: bold;
+}
+
+.demo-hero h2 {
+    font-size: 32px;
+    margin: 14px 0;
+    letter-spacing: -1px;
+}
+
+.demo-description {
+    color: #94a3b8;
+    line-height: 1.7;
+    max-width: 650px;
+}
+
+.demo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.demo-primary {
+    background: #0d9488 !important;
+    color: white !important;
+    padding: 12px 20px;
+    font-weight: bold;
+    border: 1px solid #2dd4bf;
+}
+
+.demo-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 14px;
+}
+
+.demo-card {
+    padding: 20px;
+    border: 1px solid #30445d;
+    border-radius: 14px;
+    background: linear-gradient(145deg,#17263c,#101b2d);
+}
+
+.demo-card:hover {
+    border-color: var(--demo-color);
+}
+
+.demo-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.demo-icon {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    background: #ffffff08;
+    border: 1px solid #ffffff15;
+    border-radius: 12px;
+    color: var(--demo-color);
+}
+
+.demo-icon svg {
+    width: 25px;
+    height: 25px;
+}
+
+.demo-card h3 {
+    font-size: 17px;
+    margin: 16px 0 8px;
+}
+
+.demo-card p {
+    color: #94a3b8;
+    font-size: 12px;
+    min-height: 32px;
+    line-height: 1.6;
+}
+
+.demo-card button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 12px;
+    color: var(--demo-color);
+}
+
+.demo-status {
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: #94a3b8;
+}
+
+.demo-summary {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.demo-stat {
+    padding: 16px;
+    text-align: center;
+    background: #0a1422;
+    border: 1px solid #293b52;
+    border-radius: 12px;
+}
+
+.demo-stat strong {
+    display: block;
+    font-size: 30px;
+    margin-bottom: 5px;
+}
+
+.demo-progress {
+    height: 8px;
+    border-radius: 10px;
+    background: #25364b;
+    overflow: hidden;
+}
+
+#demoProgressFill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg,#0d9488,#5eead4);
+    transition: width .3s;
+}
+
+#demoConsole {
+    background: #050b13;
+    color: #a7f3d0;
+    padding: 18px;
+    border-radius: 12px;
+    border: 1px solid #26384e;
+    min-height: 180px;
+    max-height: 350px;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: 12px/1.7 monospace;
+}
+
+#axiomDemoCentre:fullscreen {
+    background: #080f1c;
+    overflow-y: auto;
+    padding: 30px;
+}
+
+@media(max-width:700px) {
+    .demo-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+</style>
+
+
+<style id="axiomSecurityStyle">
+
+#axiomSecurity {
+    padding: 24px;
+    margin-bottom: 22px;
+}
+
+.security-hero {
+    text-align: center;
+    padding: 24px;
+    border: 1px solid #2dd4bf44;
+    border-radius: 16px;
+    background: radial-gradient(
+        ellipse at center,
+        #16413f, #101b2d 70%
+    );
+}
+
+.security-emblem {
+    width: 150px;
+    height: 150px;
+    margin: auto;
+}
+
+.security-hero h2 {
+    font-size: 26px;
+    color: #5eead4;
+}
+
+.security-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 14px;
+    margin: 20px 0;
+}
+
+.security-card {
+    padding: 20px;
+    border: 1px solid #30445d;
+    border-radius: 14px;
+    background: linear-gradient(
+        145deg,#17263c,#101b2d
+    );
+}
+
+.security-card:hover {
+    border-color: #2dd4bf66;
+}
+
+.security-card svg {
+    width: 30px;
+    height: 30px;
+    color: #2dd4bf;
+}
+
+.security-card h3 {
+    font-size: 16px;
+    margin: 14px 0 8px;
+}
+
+.security-card p {
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.security-status {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 1px;
+    margin-top: 16px;
+    color: #94a3b8;
+}
+
+.security-audit {
+    padding: 20px;
+    border: 1px solid #30445d;
+    border-radius: 14px;
+    background: #0a1422;
+}
+
+#securityAuditButton {
+    padding: 12px 20px;
+    background: #0d9488;
+    color: white;
+    font-weight: bold;
+    border: 1px solid #2dd4bf;
+}
+
+#securityAuditOutput {
+    background: #050b13;
+    border: 1px solid #26384e;
+    border-radius: 10px;
+    padding: 16px;
+    color: #a7f3d0;
+    font: 12px/1.7 monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 300px;
+    overflow: auto;
+}
+
+@media(max-width:700px) {
+    .security-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+</style>
+
+
+<style id="axiomAnalyticsStyle">
+
+#axiomAnalytics {
+    padding: 24px;
+    margin-bottom: 22px;
+}
+
+.analytics-hero {
+    padding: 25px;
+    border-radius: 16px;
+    border: 1px solid #2dd4bf44;
+    background: linear-gradient(
+        120deg,#112b3b,#101b2d
+    );
+}
+
+.analytics-hero h2 {
+    font-size: 28px;
+    margin: 12px 0;
+}
+
+.analytics-summary {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.analytics-stat {
+    text-align: center;
+    padding: 20px 10px;
+    border: 1px solid #30445d;
+    border-radius: 14px;
+    background: linear-gradient(
+        145deg,#17263c,#101b2d
+    );
+}
+
+.analytics-stat strong {
+    display: block;
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.analytics-row {
+    padding: 16px;
+    border: 1px solid #293b52;
+    background: #0b1626;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+.analytics-row-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.analytics-track {
+    height: 10px;
+    background: #25364b;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.analytics-fill {
+    height: 100%;
+    border-radius: 8px;
+    background: linear-gradient(
+        90deg,#2563eb,#60a5fa
+    );
+    transition: width .3s;
+}
+
+.analytics-panel {
+    padding: 20px;
+    margin-top: 18px;
+    border: 1px solid #30445d;
+    border-radius: 14px;
+    background: #101b2d;
+}
+
+.analytics-result {
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+#analyticsHistory {
+    max-height: 350px;
+    overflow: auto;
+}
+
+#analyticsHistory table {
+    width: 100%;
+}
+
+.analytics-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.analytics-actions button,
+.analytics-actions a {
+    padding: 10px 16px;
+    border-radius: 8px;
+}
+
+.analytics-actions a {
+    background: #0d9488;
+    color: white;
+    text-decoration: none;
+}
+
+@media(max-width:700px) {
+    .analytics-summary {
+        grid-template-columns: 1fr;
+    }
+}
+
+</style>
+
+
+<style id="axiomMemoryStyle">
+
+#axiomMemory {
+    padding: 24px;
+    margin-bottom: 22px;
+}
+
+.memory-hero {
+    padding: 25px;
+    border: 1px solid #a78bfa55;
+    border-radius: 16px;
+    background: radial-gradient(
+        ellipse at top right,
+        #352354,#101b2d 70%
+    );
+}
+
+.memory-hero h2 {
+    font-size: 28px;
+    margin: 12px 0;
+}
+
+.memory-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.memory-panel {
+    padding: 20px;
+    background: #101b2d;
+    border: 1px solid #30445d;
+    border-radius: 14px;
+    min-width: 0;
+}
+
+.memory-ring {
+    --memory-progress: 0%;
+    width: 190px;
+    height: 190px;
+    padding: 12px;
+    margin: 20px auto;
+    border-radius: 50%;
+    background: conic-gradient(
+        #a78bfa var(--memory-progress),
+        #25364b var(--memory-progress)
+    );
+}
+
+.memory-ring-inner {
+    height: 100%;
+    width: 100%;
+    border-radius: 50%;
+    background: #101b2d;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+#memoryLiveValue {
+    font-size: 36px;
+    color: #c4b5fd;
+    font-weight: bold;
+}
+
+.memory-ring-inner small {
+    color: #94a3b8;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+.memory-info {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 10px;
+}
+
+.memory-info div {
+    padding: 14px;
+    text-align: center;
+    background: #0b1423;
+    border-radius: 10px;
+}
+
+.memory-info strong {
+    display: block;
+    color: #c4b5fd;
+    font-size: 21px;
+    margin-bottom: 6px;
+}
+
+#memoryChart {
+    width: 100%;
+    height: auto;
+    margin-top: 20px;
+}
+
+.memory-warning {
+    margin-top: 20px;
+    padding: 20px;
+    background: #292319;
+    border: 1px solid #fbbf2444;
+    border-radius: 12px;
+}
+
+.memory-warning h2 {
+    color: #fbbf24;
+}
+
+#memoryWarningOutput {
+    color: #fcd34d;
+    font: 12px/1.7 monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 180px;
+    overflow: auto;
+}
+
+#memoryExperiment {
+    background: #6d28d9;
+    color: white;
+    padding: 12px 20px;
+    border: 1px solid #a78bfa;
+    border-radius: 9px;
+    font-weight: bold;
+}
+
+#memoryExperimentOutput {
+    padding: 16px;
+    border-radius: 10px;
+    background: #050b13;
+    color: #c4b5fd;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: 12px/1.7 monospace;
+    max-height: 260px;
+    overflow: auto;
+}
+
+@media(max-width:950px) {
+    .memory-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+</style>
+
+
+<style id="axiomAboutStyle">
+
+#axiomAbout {
+    padding: 24px;
+    margin-bottom: 22px;
+}
+
+.about-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 45px 20px;
+    text-align: center;
+    border: 1px solid #2dd4bf44;
+    border-radius: 20px;
+    background:
+        linear-gradient(#ffffff03 1px,transparent 1px),
+        linear-gradient(90deg,#ffffff03 1px,transparent 1px),
+        radial-gradient(ellipse at center,#16434a,#0b1423 75%);
+    background-size: 35px 35px,35px 35px,100% 100%;
+}
+
+.about-logo {
+    width: 115px;
+    height: 115px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 22px #2dd4bf44);
+}
+
+.about-hero h2 {
+    font-size: 38px;
+    letter-spacing: 8px;
+    color: #5eead4;
+    margin: 22px 0 12px;
+}
+
+.about-version {
+    display: inline-block;
+    border: 1px solid #2dd4bf55;
+    border-radius: 30px;
+    padding: 8px 18px;
+    color: #5eead4;
+    font-size: 12px;
+    margin: 18px 0;
+}
+
+.about-description {
+    max-width: 580px;
+    margin: 10px auto;
+    color: #94a3b8;
+    line-height: 1.8;
+    font-size: 13px;
+}
+
+.about-metrics {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.about-metric {
+    text-align: center;
+    padding: 24px 10px;
+    border: 1px solid #30445d;
+    border-radius: 14px;
+    background: linear-gradient(145deg,#17263c,#101b2d);
+}
+
+.about-metric strong {
+    display: block;
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.about-section {
+    margin-top: 20px;
+    padding: 24px;
+    border: 1px solid #30445d;
+    border-radius: 16px;
+    background: #101b2d;
+}
+
+.about-section h2 {
+    font-size: 22px;
+    margin-bottom: 20px;
+}
+
+.about-team {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 14px;
+}
+
+.about-person {
+    text-align: center;
+    padding: 24px 12px;
+    border: 1px solid #30445d;
+    border-radius: 14px;
+    background: #0b1626;
+}
+
+.about-person:hover {
+    border-color: var(--person-color);
+}
+
+.about-avatar {
+    width: 70px;
+    height: 70px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 18px;
+    border-radius: 18px;
+    background: #203449;
+    border: 1px solid var(--person-color);
+    color: var(--person-color);
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.about-person h3 {
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.about-person p {
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.about-role {
+    color: var(--person-color);
+    font-size: 11px;
+}
+
+.about-tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.about-tech span {
+    padding: 9px 14px;
+    background: #182a40;
+    border: 1px solid #30445d;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #cbd5e1;
+}
+
+.about-capabilities {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 12px;
+}
+
+.about-feature {
+    padding: 18px;
+    background: #0b1626;
+    border: 1px solid #293b52;
+    border-radius: 12px;
+}
+
+.about-feature strong {
+    display: block;
+    color: #5eead4;
+    margin-bottom: 8px;
+}
+
+.about-feature p {
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.about-footer {
+    text-align: center;
+    margin-top: 22px;
+    padding: 28px 10px;
+    border-top: 1px solid #30445d;
+}
+
+.about-footer strong {
+    color: #5eead4;
+    letter-spacing: 3px;
+    font-size: 15px;
+}
+
+@media(max-width:950px) {
+    .about-metrics {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .about-team {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:700px) {
+    .about-capabilities {
+        grid-template-columns: 1fr;
+    }
+
+    .about-hero h2 {
+        font-size: 28px;
+        letter-spacing: 4px;
+    }
+}
+
+</style>
+
+
+<style id="axiomNavigationPro">
+
+#axiomNavigation {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #30445d transparent;
+}
+
+.axiom-nav-group {
+    color: #64748b;
+    font-size: 9px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    padding: 15px 10px 5px;
+}
+
+#axiomNavigation a.axiom-selected {
+    background: linear-gradient(
+        90deg,#164e55,#142238
+    ) !important;
+    color: #5eead4 !important;
+    border-left: 3px solid #2dd4bf;
+}
+
+.axiom-page-hidden {
+    display: none !important;
+}
+
+#axiomPageHeading {
+    padding: 18px 4px;
+    margin-bottom: 10px;
+}
+
+#axiomPageCategory {
+    color: #64748b;
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: bold;
+}
+
+#axiomPageTitle {
+    font-size: 28px;
+    color: #e2e8f0;
+    margin: 8px 0;
+}
+
+@media(max-width:700px) {
+    .axiom-nav-group {
+        display: none;
+    }
+}
+
+@media print {
+    .axiom-page-hidden {
+        display: revert !important;
+    }
+}
+
+</style>
+
+
+<style id="axiomPresentationStyle">
+
+#axiomPresentationStart {
+    position:fixed;
+    right:20px;
+    bottom:18px;
+    z-index:1000;
+    background:#0d9488;
+    border:1px solid #5eead4;
+    color:white;
+    border-radius:10px;
+    padding:12px 18px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+#axiomPresentationControls {
+    display:none;
+    position:fixed;
+    bottom:0;
+    left:0;
+    right:0;
+    z-index:1100;
+    background:#101b2d;
+    border-top:1px solid #30445d;
+    padding:12px 20px;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+}
+
+#axiomPresentationControls button {
+    background:#203449;
+    color:#f1f5f9;
+    border:1px solid #30445d;
+    padding:10px 18px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+body.axiom-presenting {
+    padding-left:0 !important;
+    padding-bottom:85px !important;
+}
+
+body.axiom-presenting main {
+    margin-left:auto !important;
+    margin-right:auto !important;
+    max-width:1400px !important;
+}
+
+body.axiom-presenting #axiomNavigation,
+body.axiom-presenting #axiomPresentationStart {
+    display:none !important;
+}
+
+body.axiom-presenting #axiomPresentationControls {
+    display:flex;
+}
+
+#axiomPresentationCount {
+    color:#5eead4;
+    font-weight:bold;
+}
+
+</style>
+
+
+<style id="axiomScrollOptimization">
+html {
+    scroll-behavior: auto !important;
+}
+
+body, main, #axiomNavigation {
+    scroll-behavior: auto !important;
+}
+
+* {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0b1422;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #0d9488;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <div style="display:flex;align-items:center;gap:14px;">
+    <img src="data:image/png;base64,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" alt="AxiomOS Logo"
+         style="width:54px;height:54px;object-fit:contain;">
+    <h1>AXIOM OS</h1>
+    </div>
+        <div class="subtitle">
+            KERNEL INTELLIGENCE DASHBOARD
+        </div>
+    </div>
+
+    <div>
+        <div id="connection" class="status">
+            CONNECTING...
+        </div>
+        <div class="subtitle" id="kernel">
+            Detecting kernel
+        </div>
+    </div>
+</header>
+
+<nav id="axiomNavigation">
+    <a href="#systemOverview">Overview</a>
+    <a href="#resourceMonitor">Resources</a>
+    <a href="#kernelConfiguration">Kernel</a>
+    <a href="#subsystemMonitor">Subsystems</a>
+    <a href="#eventMonitor">Events</a>
+    <a href="#kernelMessageCentre">Kernel Logs</a>
+    <a href="#pidInspector">PID Inspector</a>
+    <a href="#systemHealth">Health</a>
+    <a href="#benchmarkCentre">Benchmarks</a>
+    <a href="#processExplorer">Processes</a>
+</nav>
+
+
+<main>
+
+<div class="toolbar">
+    <div>
+        <strong>System Overview</strong>
+        <div class="small" id="updated">
+            Waiting for live data
+        </div>
+    </div>
+
+    <button id="pause">Pause Monitoring</button>
+</div>
+
+<section class="cards" id="systemOverview">
+
+    <div class="panel">
+        <div class="label">CPU utilisation</div>
+        <div class="value" id="cpu">--</div>
+        <div class="bar">
+            <div class="fill" id="cpuBar"></div>
+        </div>
+        <div class="small">Live processor activity</div>
+    </div>
+
+    <div class="panel">
+        <div class="label">Memory utilisation</div>
+        <div class="value" id="ram">--</div>
+        <div class="bar">
+            <div class="fill" id="ramBar"></div>
+        </div>
+        <div class="small" id="ramDetails">--</div>
+    </div>
+
+    <div class="panel">
+        <div class="label">Visible processes</div>
+        <div class="value" id="processCount">--</div>
+        <div class="small">
+            Custom scheduler monitor
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="label">Kernel modules</div>
+        <div class="value" id="moduleCount">--</div>
+        <div class="small">Custom module availability</div>
+    </div>
+
+</section>
+
+
+<section class="panel" id="axiomArchitecture">
+
+    <div class="arch-heading">
+        <div>
+            <h2>Kernel Architecture</h2>
+            <div class="small">
+                Interactive subsystem topology
+            </div>
+        </div>
+        <div class="small" id="archConnection">
+            Waiting for kernel
+        </div>
+    </div>
+
+    <a class="arch-node" href="#benchmarkCentre">
+        <strong>USER APPLICATIONS</strong>
+        <small>Dashboard / CLI / Benchmarks</small>
+    </a>
+
+    <div class="arch-line"></div>
+
+    <a class="arch-node" href="#pidInspector">
+        <strong>SYSTEM CALL INTERFACE</strong>
+        <small>463 / 464 / 465</small>
+    </a>
+
+    <div class="arch-line"></div>
+
+    <a class="arch-node arch-core"
+       href="#kernelConfiguration">
+        <strong>AXIOM KERNEL</strong>
+        <small id="archKernel">Detecting kernel...</small>
+    </a>
+
+    <svg class="arch-branches"
+         viewBox="0 0 600 40"
+         preserveAspectRatio="none">
+        <path d="M300 0 V20 H100 V40
+                 M300 20 V40
+                 M300 20 H500 V40"
+              fill="none"
+              stroke="#2dd4bf"
+              stroke-width="1.5"/>
+    </svg>
+
+    <div class="arch-subsystems">
+
+        <a class="arch-node arch-scheduler"
+           href="#subsystemMonitor">
+            <span class="arch-status" id="archSchedStatus">
+                CHECKING
+            </span>
+            <strong>CPU SCHEDULER</strong>
+            <div class="arch-value" id="archQuantum">--</div>
+            <small>Round Robin quantum</small>
+        </a>
+
+        <a class="arch-node arch-memory"
+           href="#resourceMonitor">
+            <span class="arch-status" id="archMemStatus">
+                CHECKING
+            </span>
+            <strong>MEMORY MANAGER</strong>
+            <div class="arch-value" id="archThreshold">--</div>
+            <small>Warning threshold</small>
+        </a>
+
+        <a class="arch-node arch-driver"
+           href="#subsystemMonitor">
+            <span class="arch-status" id="archDriverStatus">
+                CHECKING
+            </span>
+            <strong>DEVICE DRIVER</strong>
+            <div class="arch-value" id="archDevice">--</div>
+            <small>Character device</small>
+        </a>
+
+    </div>
+
+    <p class="small"
+       style="text-align:center;margin:20px 0 0">
+        Select any subsystem to explore its live information.
+    </p>
+
+</section>
+
+<section class="two-columns" id="resourceMonitor">
+
+    <div class="panel">
+        <h2>CPU Activity</h2>
+        <canvas id="cpuGraph"></canvas>
+        <div class="small">Latest 60 samples · 0–100%</div>
+    </div>
+
+    <div class="panel">
+        <h2>Memory Activity</h2>
+        <canvas id="ramGraph"></canvas>
+        <div class="small">Latest 60 samples · 0–100%</div>
+    </div>
+
+</section>
+
+<section class="two-columns" id="kernelConfiguration">
+
+    <div class="panel">
+        <h2>Kernel Configuration</h2>
+
+        <div class="stat">
+            <span>Operating system</span>
+            <strong id="osName">--</strong>
+        </div>
+
+        <div class="stat">
+            <span>Group ID</span>
+            <strong id="group">--</strong>
+        </div>
+
+        <div class="stat">
+            <span>Round Robin quantum</span>
+            <strong id="quantum">--</strong>
+        </div>
+
+        <div class="stat">
+            <span>Memory warning threshold</span>
+            <strong id="threshold">--</strong>
+        </div>
+
+        <div class="stat">
+            <span>System uptime</span>
+            <strong id="uptime">--</strong>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Kernel Module Status</h2>
+        <div id="modules"></div>
+        <div class="small" style="margin-top:16px">
+            Live module presence checks
+        </div>
+    </div>
+
+</section>
+
+<section class="two-columns" id="subsystemMonitor">
+
+    <div class="panel">
+        <h2>Scheduling Policy Distribution</h2>
+        <div id="policies"></div>
+    </div>
+
+    <div class="panel">
+        <h2>Character Device Monitor</h2>
+
+        <div class="stat">
+            <span>Device</span>
+            <strong id="device">--</strong>
+        </div>
+
+        <div class="bar">
+            <div class="fill" id="bufferBar"></div>
+        </div>
+
+        <div class="small" id="bufferText">--</div>
+
+        <div id="driverStats"></div>
+    </div>
+
+</section>
+
+
+<section class="panel" id="eventMonitor">
+
+    <h2>Live Kernel Event Monitor</h2>
+
+    <div class="small" style="margin-bottom:15px">
+        Live subsystem observations | Latest 100 events
+    </div>
+
+    <div id="eventFeed"
+         style="max-height:350px;overflow-y:auto">
+        Waiting for kernel observations...
+    </div>
+
+</section>
+
+
+<section class="panel" id="kernelMessageCentre"
+         style="margin-bottom:20px">
+
+    <h2>Kernel Message Centre</h2>
+
+    <div class="small" style="margin-bottom:16px">
+        Actual Linux kernel journal |
+        AxiomOS messages |
+        Current boot
+    </div>
+
+    <div id="kernelLogFeed"
+         style="max-height:350px;overflow-y:auto">
+        Waiting for kernel messages...
+    </div>
+
+</section>
+
+<section class="panel" id="pidInspector">
+
+    <h2>Kernel Process Inspector</h2>
+
+    <div class="small" style="margin-bottom:18px">
+        Direct kernel inspection through custom system call 465
+    </div>
+
+    <form id="inspectForm"
+          style="display:flex;gap:12px;flex-wrap:wrap">
+
+        <input id="inspectPid"
+               type="number"
+               min="1"
+               max="2147483647"
+               placeholder="Enter process PID"
+               required>
+
+        <button type="submit" id="inspectButton">
+            Inspect Process
+        </button>
+
+    </form>
+
+    <div id="inspectStatus"
+         class="small"
+         style="margin:16px 0">
+        Waiting for process selection...
+    </div>
+
+    <div id="inspectResults"
+         style="display:grid;
+                grid-template-columns:
+                repeat(auto-fit,minmax(210px,1fr));
+                gap:12px">
+    </div>
+
+</section>
+
+
+<section class="panel" id="systemHealth"
+         style="margin-top:20px">
+
+    <h2>System Health & Diagnostics</h2>
+
+    <p style="color:#94a3b8">
+        Automatic kernel and compatibility validation
+    </p>
+
+    <div style="background:#0b1420;
+                padding:24px;border-radius:12px;
+                text-align:center;margin:20px 0">
+
+        <div id="healthScore"
+             style="font-size:56px;font-weight:bold">
+            --
+        </div>
+
+        <div>Diagnostic Check Pass Rate</div>
+
+        <div id="healthSummary"
+             style="margin:12px;color:#94a3b8">
+            Checking system...
+        </div>
+
+        <div style="height:14px;background:#24364a;
+                    border-radius:8px;overflow:hidden">
+
+            <div id="healthBar"
+                 style="height:100%;width:0%;
+                        transition:width .5s">
+            </div>
+
+        </div>
+    </div>
+
+    <div id="healthChecks"></div>
+
+    <p id="healthUpdated"
+       style="color:#94a3b8;font-size:12px">
+    </p>
+
+</section>
+
+
+
+<section class="panel" id="axiomSecurity">
+
+    <div class="security-hero">
+
+        <svg class="security-emblem"
+             viewBox="0 0 160 160">
+
+            <circle cx="80" cy="80" r="74"
+                    fill="none"
+                    stroke="#2dd4bf"
+                    opacity=".2"/>
+
+            <circle cx="80" cy="80" r="64"
+                    fill="none"
+                    stroke="#2dd4bf"
+                    stroke-dasharray="4 6"
+                    opacity=".6"/>
+
+            <circle cx="80" cy="80" r="51"
+                    fill="#16443f"
+                    stroke="#2dd4bf"/>
+
+            <path d="M80 40 L111 53 V80
+                     Q111 105 80 121
+                     Q49 105 49 80 V53 Z"
+                  fill="#2dd4bf22"
+                  stroke="#5eead4"
+                  stroke-width="2"/>
+
+            <path d="M65 80 L76 91 L97 68"
+                  fill="none"
+                  stroke="#5eead4"
+                  stroke-width="5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"/>
+
+        </svg>
+
+        <div class="demo-eyebrow">
+            AXIOMOS / SECURITY INTELLIGENCE
+        </div>
+
+        <h2>Security Command Centre</h2>
+
+        <p class="small" id="securityHeadline">
+            Kernel protection validation available
+        </p>
+
+    </div>
+
+    <div class="security-grid"
+         id="securityCards"></div>
+
+    <div class="security-audit">
+
+        <h2>Kernel Security Audit</h2>
+
+        <p class="small">
+            Execute process access control and
+            system call validation tests.
+        </p>
+
+        <button id="securityAuditButton">
+            Run Security Audit
+        </button>
+
+        <p class="small" id="securityAuditMessage">
+            Ready for validation.
+        </p>
+
+        <pre id="securityAuditOutput">Security audit engine ready.</pre>
+
+    </div>
+
+</section>
+
+<section class="panel" id="axiomDemoCentre">
+
+    <div class="demo-hero">
+        <div class="demo-eyebrow">
+            AXIOMOS / INTERACTIVE EXPERIENCE
+        </div>
+
+        <h2>Experience the Kernel.</h2>
+
+        <p class="demo-description">
+            Explore real operating system functionality
+            through interactive experiments powered by
+            the AxiomOS Linux kernel.
+        </p>
+
+        <div class="demo-actions">
+            <button class="demo-primary" id="demoLaunch">
+                &#9654; Launch Full Demonstration
+            </button>
+
+            <button id="demoFullscreen">
+                Presentation Mode
+            </button>
+
+            <button id="demoStop" disabled>
+                Stop Sequence
+            </button>
+        </div>
+    </div>
+
+    <div class="demo-summary">
+
+        <div class="demo-stat">
+            <strong id="demoTotal" style="color:#60a5fa">7</strong>
+            <span class="small">Experiments</span>
+        </div>
+
+        <div class="demo-stat">
+            <strong id="demoPassed" style="color:#34d399">0</strong>
+            <span class="small">Passed</span>
+        </div>
+
+        <div class="demo-stat">
+            <strong id="demoFailed" style="color:#f87171">0</strong>
+            <span class="small">Unsuccessful</span>
+        </div>
+
+    </div>
+
+    <div class="demo-progress">
+        <div id="demoProgressFill"></div>
+    </div>
+
+    <p class="small" id="demoMessage">
+        Ready to execute real kernel experiments.
+    </p>
+
+    <div class="demo-grid" id="demoCards"></div>
+
+    <h2 style="margin-top:25px">
+        Live Execution Console
+    </h2>
+
+    <pre id="demoConsole">AxiomOS demonstration engine ready.
+Select an experiment to begin.</pre>
+
+</section>
+
+
+<section class="panel" id="axiomAnalytics">
+
+    <div class="analytics-hero">
+
+        <div class="demo-eyebrow">
+            AXIOMOS / PERFORMANCE INTELLIGENCE
+        </div>
+
+        <h2>Performance Analytics</h2>
+
+        <p class="small">
+            Measured kernel performance and
+            experiment execution history.
+        </p>
+
+        <div class="analytics-actions">
+
+            <a href="#axiomDemoCentre">
+                Run Kernel Experiments
+            </a>
+
+            <button id="analyticsClear">
+                Clear Session History
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="analytics-summary">
+
+        <div class="analytics-stat">
+            <strong id="analyticsTotal"
+                    style="color:#60a5fa">0</strong>
+            <span class="small">Recorded Runs</span>
+        </div>
+
+        <div class="analytics-stat">
+            <strong id="analyticsPassed"
+                    style="color:#34d399">0</strong>
+            <span class="small">Passed Runs</span>
+        </div>
+
+        <div class="analytics-stat">
+            <strong id="analyticsRate"
+                    style="color:#2dd4bf">--</strong>
+            <span class="small">Success Rate</span>
+        </div>
+
+    </div>
+
+    <div class="analytics-panel">
+
+        <h2>Experiment Execution Time</h2>
+
+        <p class="small">
+            Actual measured duration of the latest
+            observed run for each experiment.
+        </p>
+
+        <div id="analyticsBars"></div>
+
+    </div>
+
+    <div class="analytics-panel">
+
+        <h2>CPU Performance Analysis</h2>
+
+        <p class="small">
+            Measured scheduling benchmark results.
+        </p>
+
+        <div id="analyticsCPU">
+            Run the CPU scheduling benchmark
+            to generate performance charts.
+        </div>
+
+    </div>
+
+    <div class="analytics-panel">
+
+        <h2>Experiment History</h2>
+
+        <div id="analyticsHistory">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Experiment</th>
+                        <th>Duration</th>
+                        <th>Result</th>
+                    </tr>
+                </thead>
+
+                <tbody id="analyticsHistoryBody">
+                </tbody>
+            </table>
+
+        </div>
+
+        <p class="small" id="analyticsStatus">
+            Waiting for experiment results.
+        </p>
+
+    </div>
+
+</section>
+
+
+<section class="panel" id="axiomMemory">
+
+    <div class="memory-hero">
+
+        <div class="demo-eyebrow"
+             style="color:#c4b5fd">
+            AXIOMOS / MEMORY INTELLIGENCE
+        </div>
+
+        <h2>Memory Intelligence</h2>
+
+        <p class="small">
+            Real-time memory telemetry, allocation
+            experiments and kernel warning detection.
+        </p>
+
+        <button id="memoryExperiment">
+            &#9654; Run Memory Experiment
+        </button>
+
+        <p class="small" id="memoryExperimentStatus">
+            Ready for controlled memory allocation.
+        </p>
+
+    </div>
+
+    <div class="memory-layout">
+
+        <div class="memory-panel">
+
+            <h2>System Memory</h2>
+
+            <div class="memory-ring" id="memoryRing">
+
+                <div class="memory-ring-inner">
+
+                    <strong id="memoryLiveValue">--</strong>
+
+                    <small>RAM UTILIZATION</small>
+
+                </div>
+
+            </div>
+
+            <div class="memory-info">
+
+                <div>
+                    <strong id="memoryPeak">--</strong>
+                    <span class="small">Observed peak</span>
+                </div>
+
+                <div>
+                    <strong id="memoryThresholdValue">--</strong>
+                    <span class="small">Process threshold</span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="memory-panel">
+
+            <h2>Live Memory Activity</h2>
+
+            <p class="small">
+                Recent system RAM utilization samples
+            </p>
+
+            <svg id="memoryChart"
+                 viewBox="0 0 340 180">
+
+                <g stroke="#293b52"
+                   stroke-dasharray="4 4">
+
+                    <path d="M35 15H330"/>
+                    <path d="M35 50H330"/>
+                    <path d="M35 85H330"/>
+                    <path d="M35 120H330"/>
+                    <path d="M35 155H330"/>
+
+                </g>
+
+                <g fill="#94a3b8" font-size="9">
+
+                    <text x="2" y="18">100%</text>
+                    <text x="7" y="53">75%</text>
+                    <text x="7" y="88">50%</text>
+                    <text x="7" y="123">25%</text>
+                    <text x="12" y="158">0%</text>
+
+                </g>
+
+                <path id="memoryArea"
+                      fill="#a78bfa"
+                      opacity=".15"/>
+
+                <polyline id="memoryLine"
+                          fill="none"
+                          stroke="#a78bfa"
+                          stroke-width="2.5"
+                          stroke-linejoin="round"/>
+
+            </svg>
+
+            <p class="small" id="memorySampleCount">
+                Waiting for telemetry...
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="memory-warning">
+
+        <h2>Memory Threshold Monitor</h2>
+
+        <p class="small">
+            Process-level warnings from kernel logs.
+            The threshold is not a system RAM limit.
+        </p>
+
+        <pre id="memoryWarningOutput">Waiting for kernel warning data...</pre>
+
+    </div>
+
+    <div class="memory-panel" style="margin-top:20px">
+
+        <h2>Memory Experiment Console</h2>
+
+        <pre id="memoryExperimentOutput">Memory experiment engine ready.</pre>
+
+    </div>
+
+</section>
+
+<section class="panel" id="benchmarkCentre"
+         style="margin:20px 0">
+
+    <h2>Performance & Benchmark Centre</h2>
+
+    <div class="small" style="margin-bottom:20px">
+        Execute real AxiomOS validation programs
+    </div>
+
+    <div id="benchmarkCards"
+         style="display:grid;
+         grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+         gap:15px">
+
+    </div>
+
+    <div style="margin-top:24px">
+
+        <h2>Execution Status</h2>
+
+        <div class="stat">
+            <span>Selected benchmark</span>
+            <strong id="benchName">None</strong>
+        </div>
+
+        <div class="stat">
+            <span>Status</span>
+            <strong id="benchStatus">READY</strong>
+        </div>
+
+        <div class="stat">
+            <span>Execution time</span>
+            <strong id="benchTime">--</strong>
+        </div>
+
+    </div>
+
+    <h2 style="margin-top:24px">
+        Benchmark Output Console
+    </h2>
+
+    <pre id="benchOutput"
+         style="background:#080f19;
+         color:#2dd4bf;
+         padding:20px;
+         border:1px solid #24364a;
+         border-radius:10px;
+         min-height:150px;
+         max-height:450px;
+         overflow:auto;
+         white-space:pre-wrap;
+         font-size:13px">Ready to execute benchmarks...</pre>
+<div id="cpuBenchmarkAnalysis"
+     style="display:none;margin-top:24px">
+
+    <h2>CPU Scheduling Performance Analysis</h2>
+
+    <div class="small" style="margin-bottom:20px">
+        Actual measured CPU utilization from scheduler benchmark
+    </div>
+
+    <div id="cpuBenchmarkCharts"
+         style="display:grid;gap:16px">
+    </div>
+
+</div>
+
+
+</section>
+<section class="panel" id="processExplorer">
+
+    <h2>Kernel Process Explorer</h2>
+    <div class="small" style="margin-bottom:15px">
+        Click any process row to inspect it through
+        the AxiomOS kernel.
+    </div>
+
+    <div class="table-tools">
+
+        <input id="search"
+               placeholder="Search by PID or process name">
+
+        <select id="policyFilter">
+            <option value="">All policies</option>
+            <option>NORMAL</option>
+            <option>FIFO</option>
+            <option>RR</option>
+            <option>BATCH</option>
+            <option>IDLE</option>
+            <option>DEADLINE</option>
+            <option>UNKNOWN</option>
+        </select>
+
+        <select id="sort">
+            <option value="pid">Sort by PID</option>
+            <option value="nice">Sort by Nice</option>
+            <option value="switches">
+                Sort by Context Switches
+            </option>
+        </select>
+
+    </div>
+
+    <div class="small" id="tableCount"></div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>PID</th>
+                    <th>Process</th>
+                    <th>Nice</th>
+                    <th>Policy</th>
+                    <th>Voluntary</th>
+                    <th>Involuntary</th>
+                </tr>
+            </thead>
+            <tbody id="processTable"></tbody>
+        </table>
+    </div>
+
+</section>
+
+
+<section class="panel" id="axiomAbout">
+
+    <div class="about-hero">
+
+        <img class="about-logo"
+             src="data:image/png;base64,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"
+             alt="AxiomOS Logo">
+
+        <h2>AXIOM OS</h2>
+
+        <div class="demo-eyebrow">
+            LINUX-BASED OPERATING SYSTEM PROJECT
+        </div>
+
+        <div class="about-version"
+             id="aboutKernelVersion">
+            Linux Kernel 6.12.1
+        </div>
+
+        <p class="about-description">
+            A custom Linux kernel engineering project
+            integrating system calls, CPU scheduling,
+            memory management, character device drivers
+            and real-time system intelligence.
+        </p>
+
+    </div>
+
+    <div class="about-metrics">
+
+        <div class="about-metric">
+            <strong style="color:#2dd4bf">03</strong>
+            <span class="small">Custom System Calls</span>
+        </div>
+
+        <div class="about-metric">
+            <strong style="color:#60a5fa">03</strong>
+            <span class="small">Kernel Modules</span>
+        </div>
+
+        <div class="about-metric">
+            <strong style="color:#a78bfa">07</strong>
+            <span class="small">Kernel Experiments</span>
+        </div>
+
+        <div class="about-metric">
+            <strong id="aboutQuantum"
+                    style="color:#fbbf24">--</strong>
+            <span class="small">RR Quantum</span>
+        </div>
+
+    </div>
+
+    <div class="about-section">
+
+        <h2>The Engineering Team</h2>
+
+        <div class="about-team">
+
+            <article class="about-person"
+                     style="--person-color:#2dd4bf">
+
+                <div class="about-avatar">FK</div>
+
+                <h3>Muhammad Faizan Khan</h3>
+
+                <p>Registration No. 242825</p>
+
+                <div class="about-role">
+                    Kernel Engineering &amp; System Calls
+                </div>
+
+            </article>
+
+            <article class="about-person"
+                     style="--person-color:#60a5fa">
+
+                <div class="about-avatar">MA</div>
+
+                <h3>Muhammad Asawar</h3>
+
+                <p>Registration No. 242723</p>
+
+                <div class="about-role">
+                    CPU Scheduling
+                </div>
+
+            </article>
+
+            <article class="about-person"
+                     style="--person-color:#a78bfa">
+
+                <div class="about-avatar">MA</div>
+
+                <h3>Muhammad Abbas</h3>
+
+                <p>Registration No. 242703</p>
+
+                <div class="about-role">
+                    Memory Management
+                </div>
+
+            </article>
+
+        </div>
+
+    </div>
+
+    <div class="about-section">
+
+        <h2>Core Capabilities</h2>
+
+        <div class="about-capabilities">
+
+            <div class="about-feature">
+                <strong>Kernel Engineering</strong>
+                <p>
+                    Modified Linux kernel with custom
+                    system calls and boot identity.
+                </p>
+            </div>
+
+            <div class="about-feature">
+                <strong>Process Intelligence</strong>
+                <p>
+                    Process inspection, scheduling policies,
+                    priorities and context-switch monitoring.
+                </p>
+            </div>
+
+            <div class="about-feature">
+                <strong>Memory Intelligence</strong>
+                <p>
+                    Process memory statistics, virtual memory
+                    areas and configurable warning thresholds.
+                </p>
+            </div>
+
+            <div class="about-feature">
+                <strong>Device Engineering</strong>
+                <p>
+                    Character device with synchronized
+                    read/write operations, ioctl and blocking I/O.
+                </p>
+            </div>
+
+            <div class="about-feature">
+                <strong>Security Validation</strong>
+                <p>
+                    Process access checks and invalid
+                    system call argument handling.
+                </p>
+            </div>
+
+            <div class="about-feature">
+                <strong>System Command Centre</strong>
+                <p>
+                    Interactive dashboard, live telemetry,
+                    benchmark experiments and diagnostics.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="about-section">
+
+        <h2>Technology Stack</h2>
+
+        <div class="about-tech">
+
+            <span>Linux 6.12.1</span>
+            <span>C Programming</span>
+            <span>Linux Kernel API</span>
+            <span>Python</span>
+            <span>JavaScript</span>
+            <span>HTML5</span>
+            <span>CSS3</span>
+            <span>Bash</span>
+            <span>GCC</span>
+            <span>GNU Make</span>
+            <span>Git</span>
+            <span>VMware</span>
+            <span>Ubuntu</span>
+            <span>systemd</span>
+
+        </div>
+
+    </div>
+
+    <div class="about-footer">
+
+        <strong>AIR UNIVERSITY ISLAMABAD</strong>
+
+        <p>Department of Computer Science</p>
+
+        <p class="small">
+            Operating Systems Laboratory Project
+        </p>
+
+        <p class="small">
+            Semester V / F24
+        </p>
+
+    </div>
+
+</section>
+
+</main>
+
+<footer>
+    AXIOM OS · GROUP 01 · AIR UNIVERSITY ISLAMABAD
+    <br><br>
+    Operating Systems Kernel Engineering Project
+</footer>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+let paused = false;
+let processes = [];
+let cpuHistory = [];
+let ramHistory = [];
+
+function text(id, value) {
+    $(id).textContent = value ?? "--";
+}
+
+function bar(id, value) {
+    $(id).style.width =
+        Math.max(0, Math.min(100, value || 0)) + "%";
+}
+
+function pushHistory(history, value) {
+    if (typeof value !== "number") return;
+
+    history.push(value);
+
+    if (history.length > 60)
+        history.shift();
+}
+
+function graph(id, values, color) {
+
+    const canvas = $(id);
+    const ctx = canvas.getContext("2d");
+
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    const ratio = window.devicePixelRatio || 1;
+
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+
+    ctx.scale(ratio, ratio);
+
+    const left = 35;
+    const right = width - 10;
+    const top = 10;
+    const bottom = height - 20;
+
+    ctx.font = "10px Arial";
+
+    for (let n = 0; n <= 100; n += 25) {
+
+        const y = bottom -
+            (n / 100) * (bottom - top);
+
+        ctx.strokeStyle = "#26384d";
+        ctx.beginPath();
+        ctx.moveTo(left, y);
+        ctx.lineTo(right, y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#91a4ba";
+        ctx.fillText(n + "%", 0, y + 3);
+    }
+
+    if (!values.length) return;
+
+    const points = values.map((v, i) => [
+        right - (values.length - 1 - i) *
+            (right - left) / 59,
+
+        bottom - v / 100 * (bottom - top)
+    ]);
+
+    ctx.beginPath();
+    ctx.moveTo(points[0][0], bottom);
+
+    for (const [x, y] of points)
+        ctx.lineTo(x, y);
+
+    ctx.lineTo(right, bottom);
+    ctx.closePath();
+
+    ctx.fillStyle = color + "18";
+    ctx.fill();
+
+    ctx.beginPath();
+
+    points.forEach(([x, y], i) => {
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    });
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const last = points[points.length - 1];
+
+    ctx.beginPath();
+    ctx.arc(last[0], last[1], 3, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+}
+
+function statRow(container, label, value, style = "") {
+
+    const row = document.createElement("div");
+    row.className = "stat";
+
+    const name = document.createElement("span");
+    name.textContent = label;
+
+    const val = document.createElement("strong");
+    val.textContent = value ?? "--";
+    val.className = style;
+
+    row.append(name, val);
+    container.appendChild(row);
+}
+
+function renderProcesses() {
+
+    const search = $("search").value.toLowerCase();
+    const policy = $("policyFilter").value;
+    const sort = $("sort").value;
+
+    const filtered = processes.filter(p =>
+        (String(p.pid).includes(search) ||
+         p.name.toLowerCase().includes(search)) &&
+        (!policy || p.policy === policy)
+    );
+
+    filtered.sort((a, b) => {
+
+        if (sort === "nice")
+            return a.nice - b.nice;
+
+        if (sort === "switches")
+            return (b.voluntary + b.involuntary) -
+                   (a.voluntary + a.involuntary);
+
+        return a.pid - b.pid;
+    });
+
+    const fragment = document.createDocumentFragment();
+
+    for (const p of filtered) {
+
+        const row = document.createElement("tr");
+
+        for (const value of [
+            p.pid, p.name, p.nice, p.policy,
+            p.voluntary, p.involuntary
+        ]) {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        }
+
+        fragment.appendChild(row);
+    }
+
+    $("processTable").replaceChildren(fragment);
+
+    text("tableCount",
+         `Showing ${filtered.length} of ${processes.length} visible processes`);
+}
+
+function renderPolicies(scheduler) {
+
+    const container = $("policies");
+    container.replaceChildren();
+
+    if (!scheduler) {
+        container.textContent = "Scheduler monitor unavailable";
+        return;
+    }
+
+    for (const [name, count] of
+         Object.entries(scheduler.policies)) {
+
+        const row = document.createElement("div");
+        row.className = "policy-row";
+
+        const label = document.createElement("div");
+        label.className = "policy-label";
+
+        const percent = scheduler.count ?
+            count * 100 / scheduler.count : 0;
+
+        const title = document.createElement("span");
+        title.textContent = name;
+
+        const number = document.createElement("span");
+        number.textContent =
+            `${count} (${percent.toFixed(1)}%)`;
+
+        label.append(title, number);
+
+        const track = document.createElement("div");
+        track.className = "bar";
+
+        const fill = document.createElement("div");
+        fill.className = "fill";
+        fill.style.width = percent + "%";
+
+        track.appendChild(fill);
+        row.append(label, track);
+        container.appendChild(row);
+    }
+}
+
+function render(data) {
+    renderSystemHealth(data.health);
+    renderKernelLogs(data.kernel_logs);
+    renderEvents(data.events);
+
+    const system = data.system || {};
+    const memory = data.memory;
+    const driver = data.driver || {};
+    const modules = data.modules || {};
+
+    text("kernel", system.kernel);
+    text("osName", system.name);
+    text("group", system.group);
+
+    text("cpu", data.cpu_percent == null ?
+         "--" : data.cpu_percent.toFixed(1) + "%");
+
+    text("ram", memory.percent.toFixed(1) + "%");
+
+    text("ramDetails",
+         `${memory.used_mb.toFixed(0)} / ${memory.total_mb.toFixed(0)} MiB`);
+
+    bar("cpuBar", data.cpu_percent);
+    bar("ramBar", memory.percent);
+
+    pushHistory(cpuHistory, data.cpu_percent);
+    pushHistory(ramHistory, memory.percent);
+
+    graph("cpuGraph", cpuHistory, "#38e8b5");
+    graph("ramGraph", ramHistory, "#60a5fa");
+
+    text("quantum", data.rr_quantum == null ?
+         "--" : data.rr_quantum + " ms");
+
+    text("threshold", data.memory_threshold == null ?
+         "--" : data.memory_threshold + " MB");
+
+    const seconds = Math.floor(data.uptime_seconds);
+
+    text("uptime",
+         `${Math.floor(seconds / 3600)}h ` +
+         `${Math.floor(seconds % 3600 / 60)}m ` +
+         `${seconds % 60}s`);
+
+    text("moduleCount",
+         Object.values(modules).filter(Boolean).length +
+         " / 3");
+
+    $("modules").replaceChildren();
+
+    for (const [name, loaded] of Object.entries(modules)) {
+
+        statRow($("modules"), name,
+                loaded ? "LOADED" : "NOT LOADED",
+                loaded ? "online" : "offline");
+    }
+
+    text("processCount", data.scheduler?.count);
+
+    processes = data.scheduler?.processes || [];
+
+    renderProcesses();
+    renderPolicies(data.scheduler);
+
+    text("device", driver.Device);
+
+    const used = parseInt(driver["Buffer Used"]);
+    const capacity = parseInt(driver["Buffer Capacity"]);
+
+    bar("bufferBar", capacity > 0 ?
+        used * 100 / capacity : 0);
+
+    text("bufferText",
+         Number.isFinite(used) && capacity > 0 ?
+         `${used} / ${capacity} bytes occupied` :
+         "Device statistics unavailable");
+
+    $("driverStats").replaceChildren();
+
+    for (const key of [
+        "Major Number",
+        "Minor Number",
+        "Total Opens",
+        "Total Bytes Read",
+        "Total Bytes Written"
+    ]) {
+        statRow($("driverStats"), key, driver[key]);
+    }
+
+    text("updated",
+         "Last updated: " +
+         new Date(data.timestamp * 1000).toLocaleTimeString());
+
+    text("connection",
+         system.error ? "KERNEL SYSCALL ERROR" : "● KERNEL CONNECTED");
+
+    $("connection").className =
+        system.error ? "offline" : "status";
+}
+
+async function refresh() {
+
+    if (!paused) {
+
+        try {
+
+            const response = await fetch("/api/metrics", {
+                cache: "no-store",
+                signal: AbortSignal.timeout(5000)
+            });
+
+            if (!response.ok)
+                throw new Error("API unavailable");
+
+            const data = await response.json();
+
+            if (!paused) render(data);
+
+        } catch (error) {
+
+            text("connection", "● CONNECTION LOST");
+            $("connection").className = "offline";
+
+            text("updated",
+                 "Live update failed — displayed values may be stale");
+        }
+    }
+
+    setTimeout(refresh, 2000);
+}
+
+$("search").addEventListener("input", renderProcesses);
+$("policyFilter").addEventListener("change", renderProcesses);
+$("sort").addEventListener("change", renderProcesses);
+
+$("pause").addEventListener("click", () => {
+
+    paused = !paused;
+
+    text("pause", paused ?
+         "Resume Monitoring" : "Pause Monitoring");
+
+    text("connection", paused ?
+         "● MONITORING PAUSED" : "RECONNECTING...");
+
+    $("connection").className = "status";
+});
+
+window.addEventListener("resize", () => {
+    graph("cpuGraph", cpuHistory, "#38e8b5");
+    graph("ramGraph", ramHistory, "#60a5fa");
+});
+
+refresh();
+
+
+function renderEvents(events) {
+
+    const feed = document.getElementById("eventFeed");
+
+    feed.replaceChildren();
+
+    const colors = {
+        SYSTEM: "#2dd4bf",
+        MODULE: "#60a5fa",
+        DEVICE: "#a78bfa",
+        SCHEDULER: "#fbbf24",
+        MEMORY: "#fb923c"
+    };
+
+    for (const event of events || []) {
+
+        const row = document.createElement("div");
+
+        row.style.cssText =
+            "padding:12px 4px;" +
+            "border-bottom:1px solid #24364a;";
+
+        const heading = document.createElement("div");
+
+        heading.style.cssText =
+            "font-size:12px;font-weight:bold;" +
+            "color:" + (colors[event.category] || "#2dd4bf");
+
+        heading.textContent =
+            event.time + " | " + event.category;
+
+        const message = document.createElement("div");
+
+        message.textContent = event.message;
+        message.style.marginTop = "6px";
+
+        row.append(heading, message);
+        feed.appendChild(row);
+    }
+}
+
+document.getElementById("inspectForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const pid = document.getElementById("inspectPid").value;
+    const status = document.getElementById("inspectStatus");
+    const results = document.getElementById("inspectResults");
+    const button = document.getElementById("inspectButton");
+
+    results.replaceChildren();
+
+    status.textContent = "Querying AxiomOS kernel...";
+    status.style.color = "#94a3b8";
+
+    button.disabled = true;
+
+    try {
+
+        const response = await fetch(
+            "/api/process?pid=" + encodeURIComponent(pid),
+            {cache: "no-store"}
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Request failed");
+        }
+
+        const fields = [
+            ["Process Name", data.name],
+            ["Process ID", data.pid],
+            ["Parent PID", data.ppid],
+            ["User ID", data.uid],
+            ["Nice Value", data.nice],
+            ["Scheduling Policy", data.policy],
+            ["Voluntary Switches", data.voluntary],
+            ["Involuntary Switches", data.involuntary]
+        ];
+
+        for (const [label, value] of fields) {
+
+            const card = document.createElement("div");
+
+            card.style.cssText =
+                "background:#0b1420;" +
+                "border:1px solid #24364a;" +
+                "border-radius:10px;padding:16px;";
+
+            const heading = document.createElement("div");
+
+            heading.className = "small";
+            heading.textContent = label;
+
+            const content = document.createElement("div");
+
+            content.style.cssText =
+                "font-size:22px;font-weight:600;" +
+                "color:#2dd4bf;margin-top:8px;";
+
+            content.textContent = value;
+
+            card.append(heading, content);
+            results.appendChild(card);
+        }
+
+        status.textContent =
+            "SUCCESS | Retrieved through " + data.source;
+
+        status.style.color = "#2dd4bf";
+
+    } catch (error) {
+
+        status.textContent = "ERROR | " + error.message;
+        status.style.color = "#f87171";
+
+    } finally {
+
+        button.disabled = false;
+    }
+});
+
+
+// AxiomOS Click-to-Inspect
+document.getElementById("processTable")
+.addEventListener("click", function(event) {
+
+    const row = event.target.closest("tr");
+
+    if (!row || !row.cells.length) {
+        return;
+    }
+
+    const pid = row.cells[0].textContent.trim();
+
+    if (!/^[0-9]+$/.test(pid)) {
+        return;
+    }
+
+    document.getElementById("inspectPid").value = pid;
+
+    document.getElementById("pidInspector").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+    document.getElementById("inspectForm").requestSubmit();
+});
+
+
+function renderKernelLogs(logs) {
+
+    const feed = document.getElementById("kernelLogFeed");
+
+    feed.replaceChildren();
+
+    if (!logs || !logs.length) {
+        feed.textContent =
+            "No AxiomOS kernel messages available.";
+        return;
+    }
+
+    for (const log of logs) {
+
+        const row = document.createElement("div");
+
+        row.style.cssText =
+            "padding:12px 4px;" +
+            "border-bottom:1px solid #24364a;";
+
+        const heading = document.createElement("div");
+
+        heading.style.cssText =
+            "font-size:12px;font-weight:bold;";
+
+        heading.style.color =
+            log.category === "WARNING" ? "#fbbf24" :
+            log.category === "ERROR" ? "#f87171" :
+            "#2dd4bf";
+
+        heading.textContent =
+            log.time + " | " + log.category;
+
+        const message = document.createElement("div");
+
+        message.style.marginTop = "6px";
+        message.style.overflowWrap = "anywhere";
+        message.textContent = log.message;
+
+        row.append(heading, message);
+
+        feed.appendChild(row);
+    }
+}
+
+
+
+// AxiomOS Graphical Benchmark Centre
+
+const benchmarkOptions = [
+    {
+        key: "scheduler",
+        name: "CPU Scheduling Benchmark",
+        description: "CPU shares and scheduling priorities",
+        icon: "CPU"
+    },
+    {
+        key: "quantum",
+        name: "Round Robin Quantum",
+        description: "Verify actual 100 ms timeslice",
+        icon: "RR"
+    },
+    {
+        key: "driver",
+        name: "Device Driver Validation",
+        description: "23 device and concurrency checks",
+        icon: "DRV"
+    },
+
+    {
+        key: "syscalls",
+        name: "System Call Validation",
+        description: "14 kernel validation checks",
+        icon: "SYS"
+    },
+    {
+        key: "pid",
+        name: "PID Inspection Validation",
+        description: "12 process and error checks",
+        icon: "PID"
+    },
+    {
+        key: "security",
+        name: "Security Validation",
+        description: "Kernel access control",
+        icon: "SEC"
+    },
+    {
+        key: "memory",
+        name: "Memory Allocation Benchmark",
+        description: "Allocation and page faults",
+        icon: "MEM"
+    }
+];
+
+const benchCards =
+    document.getElementById("benchmarkCards");
+
+let benchmarkRequestPending = false;
+
+for (const item of benchmarkOptions) {
+
+    const card = document.createElement("div");
+
+    card.style.cssText =
+        "background:#0b1420;" +
+        "border:1px solid #24364a;" +
+        "border-radius:12px;padding:20px;";
+
+    const icon = document.createElement("div");
+
+    icon.textContent = item.icon;
+
+    icon.style.cssText =
+        "color:#2dd4bf;font-size:24px;" +
+        "font-weight:bold;margin-bottom:14px;";
+
+    const heading = document.createElement("h3");
+
+    heading.textContent = item.name;
+    heading.style.fontSize = "15px";
+
+    const description = document.createElement("div");
+
+    description.className = "small";
+    description.textContent = item.description;
+
+    const button = document.createElement("button");
+
+    button.textContent = "Run Benchmark";
+    button.className = "benchmarkRun";
+
+    button.style.cssText =
+        "width:100%;margin-top:18px;" +
+        "background:#164e48;color:#2dd4bf;" +
+        "padding:12px;cursor:pointer;";
+
+    button.addEventListener("click", function() {
+        executeBenchmark(item.key);
+    });
+
+    card.append(icon, heading, description, button);
+    benchCards.appendChild(card);
+}
+
+function setBenchmarkButtons(disabled) {
+
+    document.querySelectorAll(".benchmarkRun")
+    .forEach(button => {
+        button.disabled = disabled;
+        button.style.opacity = disabled ? "0.5" : "1";
+    });
+}
+
+async function executeBenchmark(key) {
+
+    if (benchmarkRequestPending) return;
+
+    benchmarkRequestPending = true;
+    setBenchmarkButtons(true);
+
+    const status = document.getElementById("benchStatus");
+    const output = document.getElementById("benchOutput");
+
+    status.textContent = "STARTING";
+    status.style.color = "#fbbf24";
+
+    output.textContent = "Launching benchmark...";
+
+    try {
+
+        const response = await fetch(
+            "/api/benchmark/run?key=" +
+            encodeURIComponent(key),
+            {method:"POST", cache:"no-store"}
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Request failed");
+        }
+
+        status.textContent = "RUNNING";
+
+        output.textContent =
+            "Benchmark running. Waiting for results...";
+
+    } catch (error) {
+
+        status.textContent = "ERROR";
+        status.style.color = "#f87171";
+        output.textContent = error.message;
+
+    } finally {
+
+        benchmarkRequestPending = false;
+        await refreshBenchmarkStatus();
+    }
+}
+
+async function refreshBenchmarkStatus() {
+
+    if (benchmarkRequestPending) return;
+
+    try {
+
+        const response = await fetch(
+            "/api/benchmark/status",
+            {cache:"no-store"}
+        );
+
+        if (!response.ok) {
+            throw new Error("Benchmark API unavailable");
+        }
+
+        const data = await response.json();
+
+        if (benchmarkRequestPending) return;
+
+        const status = document.getElementById("benchStatus");
+        const timer = document.getElementById("benchTime");
+        const output = document.getElementById("benchOutput");
+
+        const selected = benchmarkOptions.find(
+            item => item.key === data.benchmark
+        );
+
+        document.getElementById("benchName").textContent =
+            selected ? selected.name : "None";
+
+        setBenchmarkButtons(data.running);
+
+        if (data.running) {
+
+            status.textContent = "RUNNING";
+            status.style.color = "#fbbf24";
+
+            timer.textContent = data.elapsed + " seconds";
+
+            output.textContent =
+                "Benchmark running. Waiting for results...";
+
+        } else if (data.result) {
+
+            const result = data.result;
+
+            status.textContent = result.status || "ERROR";
+
+            status.style.color =
+                result.status === "PASS"
+                ? "#2dd4bf" : "#f87171";
+
+            timer.textContent =
+                result.duration !== undefined
+                ? result.duration + " seconds"
+                : "--";
+
+            output.textContent =
+                result.output ||
+                result.error ||
+                "No output available.";
+        }
+
+    } catch (error) {
+
+        document.getElementById("benchStatus").textContent =
+            "API UNAVAILABLE";
+
+        document.getElementById("benchStatus").style.color =
+            "#f87171";
+
+        setBenchmarkButtons(true);
+    }
+}
+
+async function benchmarkPoll() {
+
+    await refreshBenchmarkStatus();
+
+    setTimeout(benchmarkPoll, 1000);
+}
+
+benchmarkPoll();
+
+
+function renderCPUBenchmark(output) {
+
+    const section =
+        document.getElementById("cpuBenchmarkAnalysis");
+
+    const charts =
+        document.getElementById("cpuBenchmarkCharts");
+
+    const groups = {};
+    let policy = null;
+
+    for (const line of output.split("\n")) {
+
+        if (line.startsWith("Policy:")) {
+
+            policy = line.substring(7).trim();
+            groups[policy] = [];
+            continue;
+        }
+
+        const parts = line.trim().split(/\s+/);
+
+        if (policy &&
+            parts.length === 7 &&
+            /^\d+$/.test(parts[0])) {
+
+            const cpu = Number(parts[5]);
+
+            if (!Number.isFinite(cpu)) continue;
+
+            groups[policy].push({
+                worker: Number(parts[0]),
+                nice: parts[2],
+                priority: parts[3],
+                cpu: cpu
+            });
+        }
+    }
+
+    charts.replaceChildren();
+
+    const colors = [
+        "#2dd4bf",
+        "#60a5fa",
+        "#a78bfa"
+    ];
+
+    for (const [name, workers] of Object.entries(groups)) {
+
+        if (!workers.length) continue;
+
+        const panel = document.createElement("div");
+
+        panel.style.cssText =
+            "background:#0b1420;" +
+            "border:1px solid #24364a;" +
+            "border-radius:12px;padding:20px;";
+
+        const title = document.createElement("h3");
+
+        title.textContent = name;
+        title.style.marginBottom = "20px";
+
+        panel.appendChild(title);
+
+        workers.sort((a,b) => a.worker-b.worker);
+
+        for (const worker of workers) {
+
+            const label = document.createElement("div");
+
+            label.style.cssText =
+                "display:flex;justify-content:space-between;" +
+                "font-size:13px;margin-bottom:8px;";
+
+            const name = document.createElement("span");
+
+            name.textContent =
+                "Worker " + worker.worker +
+                " | Nice: " + worker.nice +
+                " | RT: " + worker.priority;
+
+            const value = document.createElement("strong");
+
+            value.textContent =
+                worker.cpu.toFixed(2) + "%";
+
+            label.append(name, value);
+
+            const track = document.createElement("div");
+
+            track.style.cssText =
+                "height:22px;background:#24364a;" +
+                "border-radius:5px;overflow:hidden;" +
+                "margin-bottom:18px;";
+
+            const fill = document.createElement("div");
+
+            fill.style.cssText =
+                "height:100%;border-radius:5px;" +
+                "background:" +
+                colors[(worker.worker-1)%3] +
+                ";width:" +
+                Math.max(0,Math.min(100,worker.cpu)) +
+                "%;";
+
+            track.appendChild(fill);
+            panel.append(label, track);
+        }
+
+        charts.appendChild(panel);
+    }
+
+    section.style.display =
+        charts.children.length ? "block" : "none";
+}
+
+let lastCPUResult = "";
+
+async function updateCPUAnalysis() {
+
+    try {
+
+        const response = await fetch(
+            "/api/benchmark/status",
+            {cache:"no-store"}
+        );
+
+        if (!response.ok) return;
+
+        const data = await response.json();
+
+        if (!data.running &&
+            data.benchmark === "scheduler" &&
+            data.result &&
+            data.result.status === "PASS") {
+
+            const output = data.result.output || "";
+
+            if (output !== lastCPUResult) {
+
+                renderCPUBenchmark(output);
+                lastCPUResult = output;
+            }
+        }
+
+    } catch (error) {
+        console.warn("CPU analysis unavailable");
+    } finally {
+        setTimeout(updateCPUAnalysis, 3000);
+    }
+}
+
+updateCPUAnalysis();
+
+
+function renderSystemHealth(health) {
+
+    if (!health) return;
+
+    const score =
+        document.getElementById("healthScore");
+
+    const bar =
+        document.getElementById("healthBar");
+
+    const summary =
+        document.getElementById("healthSummary");
+
+    const checks =
+        document.getElementById("healthChecks");
+
+    const color = health.failed > 0
+        ? "#f59e0b"
+        : health.unknown > 0
+        ? "#94a3b8"
+        : "#2dd4bf";
+
+    score.textContent = health.score + "%";
+    score.style.color = color;
+
+    bar.style.width = health.score + "%";
+    bar.style.background = color;
+
+    summary.textContent =
+        health.passed + " Passed | " +
+        health.failed + " Failed | " +
+        health.unknown + " Unknown";
+
+    checks.replaceChildren();
+
+    for (const category of ["Core", "Compatibility"]) {
+
+        const items = health.checks.filter(
+            c => c.category === category
+        );
+
+        const heading = document.createElement("h3");
+
+        const passed = items.filter(
+            c => c.status === "PASS"
+        ).length;
+
+        heading.textContent =
+            category + " Diagnostics — " +
+            passed + "/" + items.length + " Passed";
+
+        heading.style.margin = "22px 0 12px";
+
+        checks.appendChild(heading);
+
+        for (const item of items) {
+
+            const row = document.createElement("div");
+
+            row.style.cssText =
+                "display:flex;justify-content:space-between;" +
+                "gap:15px;padding:12px;margin-bottom:5px;" +
+                "background:#111f2e;border-radius:6px;";
+
+            const name = document.createElement("span");
+            name.textContent = item.name;
+
+            const status = document.createElement("strong");
+            status.textContent = item.status;
+
+            status.style.color =
+                item.status === "PASS" ? "#2dd4bf" :
+                item.status === "FAIL" ? "#f87171" :
+                "#fbbf24";
+
+            row.append(name, status);
+            checks.appendChild(row);
+        }
+    }
+
+    document.getElementById("healthUpdated")
+        .textContent =
+        "Last checked: " +
+        new Date(health.timestamp * 1000)
+            .toLocaleTimeString();
+}
+
+</script>
+
+
+<button id="axiomBackTop"
+        aria-label="Return to top">
+    Back to top
+</button>
+
+<script>
+const backTop =
+    document.getElementById("axiomBackTop");
+
+backTop.addEventListener("click", () => {
+    window.scrollTo({top:0, behavior:"smooth"});
+});
+
+window.addEventListener("scroll", () => {
+    backTop.style.display =
+        window.scrollY > 500 ? "block" : "none";
+}, {passive:true});
+
+const navLinks = Array.from(
+    document.querySelectorAll("#axiomNavigation a")
+);
+
+for (const link of navLinks) {
+    link.addEventListener("click", () => {
+        navLinks.forEach(
+            item => item.classList.remove("active")
+        );
+        link.classList.add("active");
+    });
+}
+</script>
+
+
+<script id="axiomCommandScript">
+(function () {
+
+    const nav = document.getElementById("axiomNavigation");
+    const logo = document.querySelector("header img");
+
+    if (nav && logo) {
+
+        const brand = document.createElement("div");
+        brand.className = "axiom-sidebar-brand";
+
+        const image = logo.cloneNode(true);
+        image.removeAttribute("style");
+
+        const name = document.createElement("strong");
+        name.textContent = "AXIOM OS";
+
+        const sub = document.createElement("small");
+        sub.textContent = "COMMAND CENTRE";
+
+        brand.append(image, name, sub);
+        nav.prepend(brand);
+    }
+
+    const paths = [
+        "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+        "M2 12h4l3-8 5 16 3-8h5",
+        "M6 6h12v12H6z M9 2v4 M15 2v4 M9 18v4 M15 18v4 M2 9h4 M18 9h4 M2 15h4 M18 15h4",
+        "M12 3l10 5-10 5L2 8z M2 12l10 5 10-5 M2 16l10 5 10-5",
+        "M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M5 5a10 10 0 0 0 0 14 M19 5a10 10 0 0 1 0 14",
+        "M3 4h18v16H3z M6 8l4 4-4 4 M12 16h5",
+        "M10 10m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0 M15 15l6 6",
+        "M12 2l9 4v6c0 5-9 10-9 10S3 17 3 12V6z M8 12l3 3 5-6",
+        "M3 18a9 9 0 1 1 18 0 M12 14l5-6 M12 14v3",
+        "M4 5h16 M4 12h16 M4 19h16"
+    ];
+
+    if (nav) {
+        nav.querySelectorAll("a").forEach((link, i) => {
+
+            const svg = document.createElementNS(
+                "http://www.w3.org/2000/svg", "svg"
+            );
+
+            svg.setAttribute("viewBox", "0 0 24 24");
+            svg.setAttribute("fill", "none");
+            svg.setAttribute("stroke", "currentColor");
+            svg.setAttribute("stroke-width", "1.6");
+            svg.setAttribute("aria-hidden", "true");
+
+            const path = document.createElementNS(
+                "http://www.w3.org/2000/svg", "path"
+            );
+
+            path.setAttribute("d", paths[i] || paths[0]);
+
+            svg.appendChild(path);
+            link.prepend(svg);
+        });
+    }
+
+    function installGauge(id) {
+
+        const value = document.getElementById(id);
+        if (!value) return;
+
+        const gauge = document.createElement("div");
+        gauge.className = "axiom-gauge";
+
+        const inner = document.createElement("div");
+        inner.className = "axiom-gauge-inner";
+
+        value.before(gauge);
+        gauge.appendChild(inner);
+        inner.appendChild(value);
+
+        function update() {
+            const number = parseFloat(value.textContent);
+
+            if (!Number.isFinite(number)) {
+                gauge.style.setProperty("--progress", "0%");
+                return;
+            }
+
+            gauge.style.setProperty(
+                "--progress",
+                Math.max(0, Math.min(100, number)) + "%"
+            );
+        }
+
+        new MutationObserver(update).observe(value, {
+            childList: true,
+            characterData: true,
+            subtree: true
+        });
+
+        update();
+    }
+
+    installGauge("cpu");
+    installGauge("ram");
+
+    const heading = document.querySelector(".toolbar strong");
+
+    if (heading) {
+        heading.textContent = "System Command Centre";
+    }
+
+})();
+</script>
+
+
+<script id="axiomArchitectureScript">
+(function () {
+
+    const nav = document.getElementById("axiomNavigation");
+
+    if (nav) {
+        const link = document.createElement("a");
+
+        link.href = "#axiomArchitecture";
+
+        link.innerHTML =
+            '<svg viewBox="0 0 24 24" fill="none" ' +
+            'stroke="currentColor" stroke-width="1.6">' +
+            '<rect x="8" y="2" width="8" height="6" rx="1"/>' +
+            '<path d="M12 8v5M4 17v-4h16v4M12 13v4"/>' +
+            '<rect x="1" y="17" width="6" height="5" rx="1"/>' +
+            '<rect x="9" y="17" width="6" height="5" rx="1"/>' +
+            '<rect x="17" y="17" width="6" height="5" rx="1"/>' +
+            '</svg> Architecture';
+
+        const overview =
+            nav.querySelector('a[href="#systemOverview"]');
+
+        if (overview) overview.after(link);
+    }
+
+    function mirror(source, target) {
+
+        const a = document.getElementById(source);
+        const b = document.getElementById(target);
+
+        if (!a || !b) return;
+
+        function update() {
+            b.textContent = a.textContent.trim();
+        }
+
+        new MutationObserver(update).observe(a, {
+            childList: true,
+            characterData: true,
+            subtree: true
+        });
+
+        update();
+    }
+
+    mirror("kernel", "archKernel");
+    mirror("connection", "archConnection");
+    mirror("quantum", "archQuantum");
+    mirror("threshold", "archThreshold");
+    mirror("device", "archDevice");
+
+    const modulePanel = document.getElementById("modules");
+
+    function updateModules() {
+
+        if (!modulePanel) return;
+
+        const rows = modulePanel.querySelectorAll(".stat");
+
+        const modules = [
+            ["schedinfo", "archSchedStatus"],
+            ["memstat", "archMemStatus"],
+            ["axiomdriver", "archDriverStatus"]
+        ];
+
+        modules.forEach(([name, id]) => {
+
+            const target = document.getElementById(id);
+
+            const row = Array.from(rows).find(
+                r => r.textContent.includes(name)
+            );
+
+            const online = row && row.querySelector(".online");
+            const offline = row && row.querySelector(".offline");
+
+            target.className = "arch-status";
+
+            if (online) {
+                target.textContent = "MODULE ACTIVE";
+                target.classList.add("available");
+            } else if (offline) {
+                target.textContent = "MODULE INACTIVE";
+                target.classList.add("unavailable");
+            } else {
+                target.textContent = "STATUS UNKNOWN";
+            }
+
+        });
+    }
+
+    if (modulePanel) {
+        new MutationObserver(updateModules).observe(
+            modulePanel, {
+                childList: true,
+                subtree: true,
+                characterData: true
+            }
+        );
+
+        updateModules();
+    }
+
+})();
+</script>
+
+
+<script id="axiomDemoScript">
+(function () {
+
+    const experiments = [
+        {
+            key:"syscalls",
+            title:"System Call Interface",
+            desc:"Validate custom kernel system calls.",
+            color:"#2dd4bf",
+            icon:"M4 5h16v14H4z M7 9l4 3-4 3 M13 15h4"
+        },
+        {
+            key:"pid",
+            title:"Process Intelligence",
+            desc:"Inspect process identity and kernel metadata.",
+            color:"#60a5fa",
+            icon:"M10 10m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0 M15 15l6 6"
+        },
+        {
+            key:"security",
+            title:"Kernel Security",
+            desc:"Validate unauthorized process access rejection.",
+            color:"#34d399",
+            icon:"M12 2l9 4v6c0 5-9 10-9 10S3 17 3 12V6z M8 12l3 3 5-6"
+        },
+        {
+            key:"scheduler",
+            title:"CPU Scheduling",
+            desc:"Compare process priorities and CPU allocation.",
+            color:"#60a5fa",
+            icon:"M2 12h4l3-8 5 16 3-8h5"
+        },
+        {
+            key:"quantum",
+            title:"Round Robin Quantum",
+            desc:"Validate the configured scheduling timeslice.",
+            color:"#818cf8",
+            icon:"M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0 M12 6v6l4 3"
+        },
+        {
+            key:"memory",
+            title:"Memory Management",
+            desc:"Execute a controlled memory allocation workload.",
+            color:"#a78bfa",
+            icon:"M3 6h18v12H3z M7 9v6 M12 9v6 M17 9v6"
+        },
+        {
+            key:"driver",
+            title:"Device Driver",
+            desc:"Validate kernel-level data transfer and concurrency.",
+            color:"#fbbf24",
+            icon:"M3 5h18v14H3z M3 14h18 M7 17h2 M12 17h2"
+        }
+    ];
+
+    const cards = document.getElementById("demoCards");
+    const consoleBox = document.getElementById("demoConsole");
+    const message = document.getElementById("demoMessage");
+
+    let busy = false;
+    let stopRequested = false;
+
+    const results = new Map();
+
+    function log(text) {
+        consoleBox.textContent +=
+            "\n[" + new Date().toLocaleTimeString() +
+            "] " + text;
+
+        consoleBox.scrollTop = consoleBox.scrollHeight;
+    }
+
+    function updateSummary() {
+
+        const values = Array.from(results.values());
+
+        document.getElementById("demoPassed").textContent =
+            values.filter(x => x === "PASS").length;
+
+        document.getElementById("demoFailed").textContent =
+            values.filter(x => x !== "PASS").length;
+
+        document.getElementById("demoProgressFill").style.width =
+            (results.size / experiments.length * 100) + "%";
+    }
+
+    function setStatus(key, text, color) {
+        const el = document.getElementById("demoStatus-" + key);
+        el.textContent = text;
+        el.style.color = color;
+    }
+
+    function setBusy(value) {
+
+        busy = value;
+
+        document.querySelectorAll(".demoRun").forEach(
+            button => button.disabled = value
+        );
+
+        document.getElementById("demoLaunch").disabled = value;
+        document.getElementById("demoStop").disabled = !value;
+    }
+
+    const delay = ms =>
+        new Promise(resolve => setTimeout(resolve, ms));
+
+    async function getStatus() {
+
+        const response = await fetch(
+            "/api/benchmark/status",
+            {cache:"no-store"}
+        );
+
+        if (!response.ok) {
+            throw new Error("Benchmark API unavailable");
+        }
+
+        return await response.json();
+    }
+
+    async function runExperiment(item) {
+
+        const initial = await getStatus();
+
+        if (initial.running) {
+            throw new Error("Another benchmark is running");
+        }
+
+        setStatus(item.key, "RUNNING", "#fbbf24");
+
+        message.textContent = "Executing: " + item.title;
+
+        log("Starting " + item.title);
+
+        const response = await fetch(
+            "/api/benchmark/run?key=" +
+            encodeURIComponent(item.key),
+            {method:"POST"}
+        );
+
+        if (response.status !== 202) {
+            setStatus(item.key, "NOT STARTED", "#f87171");
+            throw new Error("Experiment could not start");
+        }
+
+        const deadline = Date.now() + 150000;
+
+        while (Date.now() < deadline) {
+
+            await delay(1000);
+
+            const data = await getStatus();
+
+            if (data.benchmark !== item.key) {
+                throw new Error("Benchmark state changed");
+            }
+
+            if (data.running) {
+
+                message.textContent =
+                    item.title + " | " +
+                    (data.elapsed || 0) + " seconds";
+
+                continue;
+            }
+
+            const result = data.result || {};
+
+            const status = result.status || "ERROR";
+
+            results.set(item.key, status);
+
+            setStatus(
+                item.key,
+                status,
+                status === "PASS" ? "#34d399" : "#f87171"
+            );
+
+            log(result.output || result.error ||
+                "No execution output returned.");
+
+            log("Result: " + status +
+                (result.duration !== undefined
+                    ? " | " + result.duration + " seconds"
+                    : ""));
+
+            updateSummary();
+
+            return status;
+        }
+
+        throw new Error("Monitoring deadline exceeded");
+    }
+
+    async function runSequence(items, reset) {
+
+        if (busy) return;
+
+        stopRequested = false;
+
+        setBusy(true);
+
+        if (reset) {
+
+            results.clear();
+
+            experiments.forEach(item =>
+                setStatus(item.key, "READY", "#94a3b8")
+            );
+
+            consoleBox.textContent = "AxiomOS Live Demonstration";
+
+            updateSummary();
+        }
+
+        let current = null;
+
+        try {
+
+            for (const item of items) {
+
+                if (stopRequested) break;
+
+                current = item;
+
+                const status = await runExperiment(item);
+
+                current = null;
+
+                if (status !== "PASS") {
+                    message.textContent =
+                        "Sequence stopped: " + status;
+                    return;
+                }
+
+                await delay(500);
+            }
+
+            message.textContent = stopRequested
+                ? "Sequence stopped."
+                : "Selected experiments completed.";
+
+        } catch (error) {
+
+            if (current) {
+                setStatus(
+                    current.key,
+                    "CHECK REQUIRED",
+                    "#f87171"
+                );
+            }
+
+            log("ERROR: " + error.message);
+
+            message.textContent = error.message;
+
+        } finally {
+
+            setBusy(false);
+        }
+    }
+
+    experiments.forEach((item, index) => {
+
+        const card = document.createElement("article");
+
+        card.className = "demo-card";
+
+        card.style.setProperty("--demo-color", item.color);
+
+        card.innerHTML = `
+            <div class="demo-card-top">
+                <div class="demo-icon">
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.6">
+                        <path d="${item.icon}"/>
+                    </svg>
+                </div>
+
+                <span class="demo-status"
+                      id="demoStatus-${item.key}">
+                    READY
+                </span>
+            </div>
+
+            <h3>${item.title}</h3>
+            <p>${item.desc}</p>
+
+            <button class="demoRun">
+                &#9654; Run Experiment
+            </button>
+        `;
+
+        card.querySelector("button").onclick =
+            () => runSequence([item], false);
+
+        cards.appendChild(card);
+    });
+
+    document.getElementById("demoLaunch").onclick =
+        () => runSequence(experiments, true);
+
+    document.getElementById("demoStop").onclick = () => {
+
+        stopRequested = true;
+
+        message.textContent =
+            "Stopping after the current experiment finishes.";
+    };
+
+    document.getElementById("demoFullscreen").onclick =
+        async () => {
+
+            try {
+
+                if (document.fullscreenElement) {
+                    await document.exitFullscreen();
+                } else {
+                    await document.getElementById(
+                        "axiomDemoCentre"
+                    ).requestFullscreen();
+                }
+
+            } catch (error) {
+                message.textContent =
+                    "Fullscreen unavailable: " + error.message;
+            }
+        };
+
+    const nav = document.getElementById("axiomNavigation");
+
+    if (nav) {
+
+        const link = document.createElement("a");
+
+        link.href = "#axiomDemoCentre";
+
+        link.innerHTML =
+            '<svg viewBox="0 0 24 24" fill="none" ' +
+            'stroke="currentColor" stroke-width="1.6">' +
+            '<path d="M8 4l12 8-12 8z"/>' +
+            '</svg> Live Demo';
+
+        const architecture =
+            nav.querySelector('a[href="#axiomArchitecture"]');
+
+        if (architecture) {
+            architecture.after(link);
+        } else {
+            nav.appendChild(link);
+        }
+    }
+
+})();
+</script>
+
+
+<script id="axiomSecurityScript">
+(function () {
+
+    const features = [
+        {
+            key:"security",
+            title:"Process Access Control",
+            desc:"Reject unauthorized process inspection.",
+            icon:"M5 10h14v11H5z M8 10V6a4 4 0 0 1 8 0v4"
+        },
+        {
+            key:"syscalls",
+            title:"System Call Validation",
+            desc:"Validate invalid arguments and user pointers.",
+            icon:"M12 2l9 4v6c0 5-9 10-9 10S3 17 3 12V6z M8 12l3 3 5-6"
+        },
+        {
+            key:"memory",
+            title:"Memory Monitoring",
+            desc:"Monitor memory allocation and threshold warnings.",
+            icon:"M3 6h18v12H3z M7 9v6 M12 9v6 M17 9v6"
+        },
+        {
+            key:"driver",
+            title:"Device Protection",
+            desc:"Validate synchronized access and buffer handling.",
+            icon:"M3 5h18v14H3z M3 14h18 M7 17h2"
+        }
+    ];
+
+    const cards = document.getElementById("securityCards");
+
+    features.forEach(item => {
+
+        const card = document.createElement("article");
+
+        card.className = "security-card";
+
+        card.innerHTML = `
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.6">
+                <path d="${item.icon}"/>
+            </svg>
+
+            <h3>${item.title}</h3>
+
+            <p>${item.desc}</p>
+
+            <span class="security-status"
+                  id="securityState-${item.key}">
+                AWAITING VALIDATION
+            </span>
+        `;
+
+        cards.appendChild(card);
+    });
+
+    function showResult(key, status) {
+
+        const target = document.getElementById(
+            "securityState-" + key
+        );
+
+        if (!target) return;
+
+        target.textContent =
+            status === "PASS"
+            ? "VALIDATION PASSED"
+            : "RESULT: " + status;
+
+        target.style.color =
+            status === "PASS"
+            ? "#34d399"
+            : "#f87171";
+    }
+
+    const button =
+        document.getElementById("securityAuditButton");
+
+    const output =
+        document.getElementById("securityAuditOutput");
+
+    const message =
+        document.getElementById("securityAuditMessage");
+
+    const headline =
+        document.getElementById("securityHeadline");
+
+    const delay = ms =>
+        new Promise(resolve => setTimeout(resolve, ms));
+
+    async function status() {
+
+        const response = await fetch(
+            "/api/benchmark/status",
+            {cache:"no-store"}
+        );
+
+        if (!response.ok) {
+            throw new Error("Benchmark API unavailable");
+        }
+
+        return response.json();
+    }
+
+    button.onclick = async () => {
+
+        button.disabled = true;
+
+        output.textContent = "Starting security audit...";
+        headline.textContent = "Security audit in progress";
+
+        let passed = 0;
+
+        try {
+
+            for (const key of ["security","syscalls"]) {
+
+                const current = await status();
+
+                if (current.running) {
+                    throw new Error(
+                        "Another benchmark is running"
+                    );
+                }
+
+                message.textContent =
+                    "Validating: " + key;
+
+                const response = await fetch(
+                    "/api/benchmark/run?key=" + key,
+                    {method:"POST"}
+                );
+
+                if (response.status !== 202) {
+                    throw new Error(
+                        "Unable to start " + key
+                    );
+                }
+
+                const deadline = Date.now() + 30000;
+                let completed = false;
+
+                while (Date.now() < deadline) {
+
+                    await delay(1000);
+
+                    const data = await status();
+
+                    if (data.benchmark !== key) {
+                        throw new Error(
+                            "Benchmark state changed"
+                        );
+                    }
+
+                    if (data.running) continue;
+
+                    const result = data.result || {};
+                    const outcome = result.status || "ERROR";
+
+                    showResult(key, outcome);
+
+                    output.textContent +=
+                        "\n\n" + key.toUpperCase() +
+                        "\n" +
+                        (result.output || result.error ||
+                         "No output returned") +
+                        "\nRESULT: " + outcome;
+
+                    if (outcome === "PASS") passed++;
+
+                    completed = true;
+                    break;
+                }
+
+                if (!completed) {
+                    throw new Error("Audit monitoring timeout");
+                }
+            }
+
+            headline.textContent =
+                passed + " / 2 security audit experiments passed";
+
+            message.textContent =
+                passed === 2
+                ? "Security audit completed successfully."
+                : "Security audit requires attention.";
+
+        } catch (error) {
+
+            headline.textContent = "Audit incomplete";
+            message.textContent = error.message;
+            output.textContent += "\nERROR: " + error.message;
+
+        } finally {
+
+            button.disabled = false;
+        }
+    };
+
+    const nav = document.getElementById("axiomNavigation");
+
+    if (nav) {
+
+        const link = document.createElement("a");
+
+        link.href = "#axiomSecurity";
+
+        link.innerHTML =
+            '<svg viewBox="0 0 24 24" fill="none" ' +
+            'stroke="currentColor" stroke-width="1.6">' +
+            '<path d="M12 2l9 4v6c0 5-9 10-9 10S3 17 3 12V6z ' +
+            'M8 12l3 3 5-6"/>' +
+            '</svg> Security';
+
+        const health =
+            nav.querySelector('a[href="#systemHealth"]');
+
+        if (health) {
+            health.after(link);
+        } else {
+            nav.appendChild(link);
+        }
+    }
+
+})();
+</script>
+
+
+<script id="axiomAnalyticsScript">
+(function () {
+
+    const names = {
+        syscalls:"System Call Validation",
+        pid:"Process Intelligence",
+        security:"Security Validation",
+        scheduler:"CPU Scheduling",
+        quantum:"Round Robin Quantum",
+        memory:"Memory Allocation",
+        driver:"Device Driver"
+    };
+
+    const history = [];
+    const latest = new Map();
+
+    let lastRun = null;
+
+    const byId = id => document.getElementById(id);
+
+    function render() {
+
+        const passed = history.filter(
+            item => item.status === "PASS"
+        ).length;
+
+        byId("analyticsTotal").textContent =
+            history.length;
+
+        byId("analyticsPassed").textContent =
+            passed;
+
+        byId("analyticsRate").textContent =
+            history.length
+            ? Math.round(
+                passed / history.length * 100
+              ) + "%"
+            : "--";
+
+        const bars = byId("analyticsBars");
+
+        bars.replaceChildren();
+
+        const maximum = Math.max(
+            1,
+            ...Array.from(latest.values()).map(
+                item => item.duration || 0
+            )
+        );
+
+        Object.entries(names).forEach(([key,name]) => {
+
+            const result = latest.get(key);
+
+            const row = document.createElement("div");
+            row.className = "analytics-row";
+
+            const head = document.createElement("div");
+            head.className = "analytics-row-head";
+
+            const label = document.createElement("span");
+            label.textContent = name;
+
+            const value = document.createElement("span");
+
+            value.textContent = result
+                ? (
+                    result.duration === null
+                    ? "Duration unavailable"
+                    : result.duration.toFixed(3) + " s"
+                  )
+                : "Not recorded";
+
+            value.style.color = "#60a5fa";
+
+            head.append(label,value);
+
+            const track = document.createElement("div");
+            track.className = "analytics-track";
+
+            const fill = document.createElement("div");
+            fill.className = "analytics-fill";
+
+            fill.style.width = (
+                result
+                ? (result.duration || 0) / maximum * 100
+                : 0
+            ) + "%";
+
+            track.appendChild(fill);
+            row.append(head,track);
+            bars.appendChild(row);
+        });
+
+        const body = byId("analyticsHistoryBody");
+
+        body.replaceChildren();
+
+        history.slice().reverse().forEach(item => {
+
+            const row = document.createElement("tr");
+
+            const values = [
+                item.time,
+                names[item.key] || item.key,
+                item.duration === null
+                    ? "--"
+                    : item.duration.toFixed(3) + " s",
+                item.status
+            ];
+
+            values.forEach((value,index) => {
+
+                const cell = document.createElement("td");
+
+                cell.textContent = value;
+
+                if (index === 3) {
+                    cell.style.color =
+                        item.status === "PASS"
+                        ? "#34d399"
+                        : "#f87171";
+                }
+
+                row.appendChild(cell);
+            });
+
+            body.appendChild(row);
+        });
+    }
+
+    async function observe() {
+
+        try {
+
+            const response = await fetch(
+                "/api/benchmark/status",
+                {cache:"no-store"}
+            );
+
+            if (!response.ok) {
+                throw new Error("API unavailable");
+            }
+
+            const data = await response.json();
+
+            if (data.running) {
+
+                byId("analyticsStatus").textContent =
+                    "Experiment running: " +
+                    (names[data.benchmark] ||
+                     data.benchmark);
+
+            } else if (
+                data.result &&
+                data.started !== null
+            ) {
+
+                const identity =
+                    data.benchmark + ":" + data.started;
+
+                if (identity !== lastRun) {
+
+                    lastRun = identity;
+
+                    const result = data.result;
+
+                    const item = {
+                        key:data.benchmark,
+                        time:new Date().toLocaleTimeString(),
+                        duration:
+                            Number.isFinite(result.duration)
+                            ? result.duration
+                            : null,
+                        status:result.status || "ERROR"
+                    };
+
+                    history.push(item);
+
+                    latest.set(item.key,item);
+
+                    render();
+                }
+
+                byId("analyticsStatus").textContent =
+                    "Monitoring benchmark results.";
+            }
+
+            const source = byId("cpuBenchmarkCharts");
+            const target = byId("analyticsCPU");
+
+            if (source && source.children.length) {
+
+                if (target.innerHTML !== source.innerHTML) {
+
+                    target.replaceChildren();
+
+                    Array.from(source.children).forEach(
+                        child => {
+
+                            const clone = child.cloneNode(true);
+
+                            clone.removeAttribute("id");
+
+                            clone.querySelectorAll("[id]")
+                                .forEach(el =>
+                                    el.removeAttribute("id")
+                                );
+
+                            target.appendChild(clone);
+                        }
+                    );
+                }
+            }
+
+        } catch (error) {
+
+            byId("analyticsStatus").textContent =
+                "Benchmark connection unavailable.";
+        }
+
+        setTimeout(observe,1500);
+    }
+
+    byId("analyticsClear").onclick = () => {
+
+        history.length = 0;
+        latest.clear();
+
+        render();
+
+        byId("analyticsStatus").textContent =
+            "Session history cleared.";
+    };
+
+    const nav = byId("axiomNavigation");
+
+    if (nav) {
+
+        const link = document.createElement("a");
+
+        link.href = "#axiomAnalytics";
+
+        link.innerHTML =
+            '<svg viewBox="0 0 24 24" fill="none" ' +
+            'stroke="currentColor" stroke-width="1.6">' +
+            '<path d="M3 3v18h18 M7 16v-5 ' +
+            'M12 16V6 M17 16V9"/>' +
+            '</svg> Analytics';
+
+        const benchmark =
+            nav.querySelector('a[href="#benchmarkCentre"]');
+
+        if (benchmark) {
+            benchmark.after(link);
+        } else {
+            nav.appendChild(link);
+        }
+    }
+
+    render();
+    observe();
+
+})();
+</script>
+
+
+<script id="axiomMemoryScript">
+(function () {
+
+    const byId = id => document.getElementById(id);
+
+    const samples = [];
+
+    let peak = null;
+    let running = false;
+
+    function sampleMemory() {
+
+        const source = byId("ram");
+
+        if (!source) return;
+
+        const text = source.textContent.trim();
+
+        if (!text.includes("%")) return;
+
+        const value = parseFloat(text);
+
+        if (!Number.isFinite(value)) return;
+
+        const percent = Math.max(
+            0, Math.min(100,value)
+        );
+
+        samples.push(percent);
+
+        if (samples.length > 60) {
+            samples.shift();
+        }
+
+        peak = peak === null
+            ? percent
+            : Math.max(peak,percent);
+
+        byId("memoryLiveValue").textContent =
+            percent.toFixed(1) + "%";
+
+        byId("memoryPeak").textContent =
+            peak.toFixed(1) + "%";
+
+        byId("memoryRing").style.setProperty(
+            "--memory-progress",
+            percent + "%"
+        );
+
+        const points = samples.map((value,index) => {
+
+            const x = 35 + index * 295 / 59;
+            const y = 155 - value * 1.4;
+
+            return [x,y];
+        });
+
+        byId("memoryLine").setAttribute(
+            "points",
+            points.map(p => p.join(",")).join(" ")
+        );
+
+        if (points.length > 1) {
+
+            const path =
+                "M" + points[0].join(",") +
+                points.slice(1).map(
+                    p => "L" + p.join(",")
+                ).join(" ") +
+                " L" + points[points.length-1][0] +
+                ",155 L35,155 Z";
+
+            byId("memoryArea").setAttribute("d",path);
+        }
+
+        byId("memorySampleCount").textContent =
+            samples.length + " recent samples";
+
+        const threshold = byId("threshold");
+
+        if (threshold) {
+            byId("memoryThresholdValue").textContent =
+                threshold.textContent.trim();
+        }
+    }
+
+    const ramSource = byId("ram");
+
+    if (ramSource) {
+
+        new MutationObserver(sampleMemory).observe(
+            ramSource,{
+                childList:true,
+                characterData:true,
+                subtree:true
+            }
+        );
+
+        sampleMemory();
+    }
+
+    function updateWarnings() {
+
+        const source = byId("kernelLogFeed");
+
+        if (!source) {
+
+            byId("memoryWarningOutput").textContent =
+                "Kernel log panel unavailable.";
+
+            return;
+        }
+
+        const lines = source.innerText
+            .split("\n")
+            .filter(line =>
+                /exceed|threshold/i.test(line) &&
+                /memory|RSS|PID|memstat/i.test(line)
+            );
+
+        byId("memoryWarningOutput").textContent =
+            lines.length
+            ? lines.slice(0,8).join("\n")
+            : "No matching memory warnings in visible kernel logs.";
+    }
+
+    setInterval(updateWarnings,3000);
+    updateWarnings();
+
+    const delay = ms =>
+        new Promise(resolve => setTimeout(resolve,ms));
+
+    async function getStatus() {
+
+        const response = await fetch(
+            "/api/benchmark/status",
+            {cache:"no-store"}
+        );
+
+        if (!response.ok) {
+            throw new Error("Benchmark API unavailable");
+        }
+
+        return response.json();
+    }
+
+    const button = byId("memoryExperiment");
+    const output = byId("memoryExperimentOutput");
+    const status = byId("memoryExperimentStatus");
+
+    button.onclick = async () => {
+
+        if (running) return;
+
+        running = true;
+        button.disabled = true;
+
+        try {
+
+            const initial = await getStatus();
+
+            if (initial.running) {
+                throw new Error(
+                    "Another benchmark is running"
+                );
+            }
+
+            const response = await fetch(
+                "/api/benchmark/run?key=memory",
+                {method:"POST"}
+            );
+
+            if (response.status !== 202) {
+                throw new Error(
+                    "Memory experiment could not start"
+                );
+            }
+
+            output.textContent =
+                "Memory allocation workload started.";
+
+            const deadline = Date.now() + 120000;
+
+            while (Date.now() < deadline) {
+
+                await delay(1000);
+
+                const data = await getStatus();
+
+                if (data.benchmark !== "memory") {
+                    throw new Error(
+                        "Benchmark state changed"
+                    );
+                }
+
+                if (data.running) {
+
+                    status.textContent =
+                        "Allocating memory | " +
+                        (data.elapsed || 0) +
+                        " seconds";
+
+                    continue;
+                }
+
+                const result = data.result || {};
+
+                output.textContent =
+                    result.output ||
+                    result.error ||
+                    "No output returned.";
+
+                status.textContent =
+                    "Result: " +
+                    (result.status || "ERROR");
+
+                return;
+            }
+
+            throw new Error("Monitoring timeout");
+
+        } catch(error) {
+
+            status.textContent = error.message;
+
+        } finally {
+
+            running = false;
+            button.disabled = false;
+        }
+    };
+
+    const nav = byId("axiomNavigation");
+
+    if (nav) {
+
+        const link = document.createElement("a");
+
+        link.href = "#axiomMemory";
+
+        link.innerHTML =
+            '<svg viewBox="0 0 24 24" fill="none" ' +
+            'stroke="currentColor" stroke-width="1.6">' +
+            '<path d="M3 6h18v12H3z ' +
+            'M7 9v6 M12 9v6 M17 9v6"/>' +
+            '</svg> Memory Lab';
+
+        const resources =
+            nav.querySelector('a[href="#resourceMonitor"]');
+
+        if (resources) {
+            resources.after(link);
+        } else {
+            nav.appendChild(link);
+        }
+    }
+
+})();
+</script>
+
+
+<script id="axiomAboutScript">
+(function () {
+
+    const nav = document.getElementById("axiomNavigation");
+
+    if (nav) {
+
+        const link = document.createElement("a");
+
+        link.href = "#axiomAbout";
+
+        link.innerHTML =
+            '<svg viewBox="0 0 24 24" fill="none" ' +
+            'stroke="currentColor" stroke-width="1.6">' +
+            '<circle cx="12" cy="12" r="9"/>' +
+            '<path d="M12 11v6 M12 7v1"/>' +
+            '</svg> About AxiomOS';
+
+        nav.appendChild(link);
+    }
+
+    function mirror(source,target) {
+
+        const a = document.getElementById(source);
+        const b = document.getElementById(target);
+
+        if (!a || !b) return;
+
+        function update() {
+            b.textContent = a.textContent.trim();
+        }
+
+        new MutationObserver(update).observe(a,{
+            childList:true,
+            characterData:true,
+            subtree:true
+        });
+
+        update();
+    }
+
+    mirror("kernel","aboutKernelVersion");
+    mirror("quantum","aboutQuantum");
+
+})();
+</script>
+
+
+<script id="axiomNavigationProScript">
+(function () {
+
+    const nav = document.getElementById(
+        "axiomNavigation"
+    );
+
+    const main = document.querySelector("main");
+
+    if (!nav || !main) return;
+
+    const groups = [
+
+        ["SYSTEM", [
+            ["systemOverview","Overview"],
+            ["axiomArchitecture","Architecture"],
+            ["resourceMonitor","Resources"]
+        ]],
+
+        ["KERNEL ENGINEERING", [
+            ["kernelConfiguration","Kernel"],
+            ["subsystemMonitor","Subsystems"],
+            ["axiomMemory","Memory Lab"],
+            ["axiomSecurity","Security"]
+        ]],
+
+        ["INTELLIGENCE", [
+            ["eventMonitor","Events"],
+            ["kernelMessageCentre","Kernel Logs"],
+            ["pidInspector","PID Inspector"],
+            ["systemHealth","Health"]
+        ]],
+
+        ["EXPERIMENTS", [
+            ["axiomDemoCentre","Live Demo"],
+            ["benchmarkCentre","Benchmarks"],
+            ["axiomAnalytics","Analytics"]
+        ]],
+
+        ["INFORMATION", [
+            ["processExplorer","Processes"],
+            ["axiomAbout","About AxiomOS"]
+        ]]
+    ];
+
+    const heading = document.createElement("div");
+
+    heading.id = "axiomPageHeading";
+
+    heading.innerHTML =
+        '<div id="axiomPageCategory"></div>' +
+        '<h1 id="axiomPageTitle"></h1>';
+
+    main.prepend(heading);
+
+    let pages = new Map();
+
+    function configureNavigation() {
+
+        nav.querySelectorAll(".axiom-nav-group")
+            .forEach(el => el.remove());
+
+        pages = new Map();
+
+        groups.forEach(([category,items]) => {
+
+            const available = items.filter(
+                ([id]) => document.getElementById(id)
+            );
+
+            if (!available.length) return;
+
+            const label = document.createElement("div");
+
+            label.className = "axiom-nav-group";
+            label.textContent = category;
+
+            nav.appendChild(label);
+
+            available.forEach(([id,name]) => {
+
+                const panel = document.getElementById(id);
+
+                let link = nav.querySelector(
+                    'a[href="#' + id + '"]'
+                );
+
+                if (!link) {
+
+                    link = document.createElement("a");
+                    link.href = "#" + id;
+                    link.textContent = name;
+                }
+
+                nav.appendChild(link);
+
+                pages.set(id,{
+                    panel,
+                    link,
+                    category,
+                    name
+                });
+            });
+        });
+    }
+
+    function showPage(id) {
+
+        if (!pages.has(id)) return;
+
+        pages.forEach((page,key) => {
+
+            const selected = key === id;
+
+            page.panel.classList.toggle(
+                "axiom-page-hidden",
+                !selected
+            );
+
+            page.link.classList.toggle(
+                "axiom-selected",
+                selected
+            );
+
+            if (selected) {
+                page.link.setAttribute(
+                    "aria-current","page"
+                );
+            } else {
+                page.link.removeAttribute(
+                    "aria-current"
+                );
+            }
+        });
+
+        const page = pages.get(id);
+
+        document.getElementById(
+            "axiomPageCategory"
+        ).textContent =
+            "AXIOMOS / " + page.category;
+
+        document.getElementById(
+            "axiomPageTitle"
+        ).textContent = page.name;
+
+        window.scrollTo(0,0);
+
+        window.dispatchEvent(new Event("resize"));
+    }
+
+    function route() {
+
+        const id = location.hash.slice(1);
+
+        if (pages.has(id)) {
+            showPage(id);
+        } else {
+            showPage("systemOverview");
+        }
+    }
+
+    document.addEventListener("click",event => {
+
+        const link = event.target.closest("a[href^='#']");
+
+        if (!link) return;
+
+        const id = link.getAttribute("href").slice(1);
+
+        if (!pages.has(id)) return;
+
+        event.preventDefault();
+
+        if (location.hash !== "#" + id) {
+            history.pushState(null,"","#" + id);
+        }
+
+        showPage(id);
+
+    },true);
+
+    window.addEventListener("hashchange",route);
+    window.addEventListener("popstate",route);
+
+    configureNavigation();
+    route();
+
+})();
+</script>
+
+
+<script id="axiomPresentationScript">
+(function(){
+
+    const sequence = [
+        "axiomAbout",
+        "axiomArchitecture",
+        "systemOverview",
+        "kernelConfiguration",
+        "subsystemMonitor",
+        "axiomMemory",
+        "axiomSecurity",
+        "axiomDemoCentre",
+        "systemHealth"
+    ].filter(id => document.getElementById(id));
+
+    if (!sequence.length) return;
+
+    const start = document.createElement("button");
+
+    start.id = "axiomPresentationStart";
+    start.textContent = "Presentation Mode";
+
+    document.body.appendChild(start);
+
+    const controls = document.createElement("div");
+
+    controls.id = "axiomPresentationControls";
+
+    controls.innerHTML = `
+        <button id="presentationPrev">Previous</button>
+        <span id="axiomPresentationCount"></span>
+        <button id="presentationNext">Next</button>
+        <button id="presentationExit">Exit</button>
+    `;
+
+    document.body.appendChild(controls);
+
+    let current = 0;
+    let active = false;
+    let previousHash = "";
+
+    function show() {
+
+        const id = sequence[current];
+
+        const link = document.querySelector(
+            '#axiomNavigation a[href="#' + id + '"]'
+        );
+
+        if (link) {
+            link.click();
+        } else {
+            location.hash = id;
+        }
+
+        document.getElementById(
+            "axiomPresentationCount"
+        ).textContent =
+            "AXIOMOS / " +
+            (current + 1) +
+            " OF " +
+            sequence.length;
+
+        document.getElementById(
+            "presentationPrev"
+        ).disabled = current === 0;
+
+        document.getElementById(
+            "presentationNext"
+        ).disabled =
+            current === sequence.length - 1;
+    }
+
+    function move(direction) {
+
+        current = Math.max(
+            0,
+            Math.min(
+                sequence.length - 1,
+                current + direction
+            )
+        );
+
+        show();
+    }
+
+    function exit() {
+
+        active = false;
+
+        document.body.classList.remove(
+            "axiom-presenting"
+        );
+
+        if (document.fullscreenElement) {
+            document.exitFullscreen().catch(()=>{});
+        }
+
+        location.hash =
+            previousHash || "#systemOverview";
+
+        window.dispatchEvent(new Event("resize"));
+    }
+
+    start.onclick = () => {
+
+        previousHash = location.hash;
+        active = true;
+        current = 0;
+
+        document.body.classList.add(
+            "axiom-presenting"
+        );
+
+        if (document.documentElement.requestFullscreen) {
+            document.documentElement
+                .requestFullscreen()
+                .catch(()=>{});
+        }
+
+        show();
+    };
+
+    document.getElementById(
+        "presentationPrev"
+    ).onclick = () => move(-1);
+
+    document.getElementById(
+        "presentationNext"
+    ).onclick = () => move(1);
+
+    document.getElementById(
+        "presentationExit"
+    ).onclick = exit;
+
+    document.addEventListener("keydown",event => {
+
+        if (!active) return;
+
+        if (
+            event.target.matches(
+                "input,textarea,select,[contenteditable]"
+            )
+        ) return;
+
+        if (event.key === "ArrowRight") {
+            event.preventDefault();
+            move(1);
+        }
+
+        if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            move(-1);
+        }
+
+        if (event.key === "Escape") {
+            exit();
+        }
+
+    });
+
+})();
+</script>
+
+</body>
+</html>

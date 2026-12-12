@@ -1,0 +1,160 @@
+===== MEMORY SAMPLE 1 =====
+AXIOM OS - MEMORY MONITOR
+Group: 01
+
+Total RAM: 4002876 KB
+Free RAM: 2513184 KB
+Warning Threshold: 72 MB
+
+PROCESS MEMORY INFORMATION
+PID: 3025
+Process: memtest
+Virtual Memory: 2772 KB
+Resident Memory: 1440 KB
+Resident Pages: 360
+Memory Areas: 22
+Minor Page Faults: 119
+Major Page Faults: 0
+
+Memory Status: NORMAL
+
+===== MEMORY SAMPLE 2 =====
+AXIOM OS - MEMORY MONITOR
+Group: 01
+
+Total RAM: 4002876 KB
+Free RAM: 2512860 KB
+Warning Threshold: 72 MB
+
+PROCESS MEMORY INFORMATION
+PID: 3025
+Process: memtest
+Virtual Memory: 2772 KB
+Resident Memory: 1440 KB
+Resident Pages: 360
+Memory Areas: 22
+Minor Page Faults: 119
+Major Page Faults: 0
+
+Memory Status: NORMAL
+
+===== MEMORY SAMPLE 3 =====
+AXIOM OS - MEMORY MONITOR
+Group: 01
+
+Total RAM: 4002876 KB
+Free RAM: 2482428 KB
+Warning Threshold: 72 MB
+
+PROCESS MEMORY INFORMATION
+PID: 3025
+Process: memtest
+Virtual Memory: 35540 KB
+Resident Memory: 34348 KB
+Resident Pages: 8587
+Memory Areas: 22
+Minor Page Faults: 8314
+Major Page Faults: 0
+
+Memory Status: NORMAL
+
+===== MEMORY SAMPLE 4 =====
+AXIOM OS - MEMORY MONITOR
+Group: 01
+
+Total RAM: 4002876 KB
+Free RAM: 2460092 KB
+Warning Threshold: 72 MB
+
+PROCESS MEMORY INFORMATION
+PID: 3025
+Process: memtest
+Virtual Memory: 51924 KB
+Resident Memory: 50732 KB
+Resident Pages: 12683
+Memory Areas: 22
+Minor Page Faults: 12410
+Major Page Faults: 0
+
+Memory Status: NORMAL
+
+===== MEMORY SAMPLE 5 =====
+AXIOM OS - MEMORY MONITOR
+Group: 01
+
+Total RAM: 4002876 KB
+Free RAM: 2445548 KB
+Warning Threshold: 72 MB
+
+PROCESS MEMORY INFORMATION
+PID: 3025
+Process: memtest
+Virtual Memory: 68308 KB
+Resident Memory: 67116 KB
+Resident Pages: 16779
+Memory Areas: 22
+Minor Page Faults: 16506
+Major Page Faults: 0
+
+Memory Status: NORMAL
+
+===== MEMORY SAMPLE 6 =====
+AXIOM OS - MEMORY MONITOR
+Group: 01
+
+Total RAM: 4002876 KB
+Free RAM: 2420092 KB
+Warning Threshold: 72 MB
+
+PROCESS MEMORY INFORMATION
+PID: 3025
+Process: memtest
+Virtual Memory: 101076 KB
+Resident Memory: 99884 KB
+Resident Pages: 24971
+Memory Areas: 22
+Minor Page Faults: 24698
+Major Page Faults: 0
+
+WARNING: Memory threshold exceeded!
+
+===== MEMORY SAMPLE 7 =====
+AXIOM OS - MEMORY MONITOR
+Group: 01
+
+Total RAM: 4002876 KB
+Free RAM: 2396708 KB
+Warning Threshold: 72 MB
+
+PROCESS MEMORY INFORMATION
+PID: 3025
+Process: memtest
+Virtual Memory: 117460 KB
+Resident Memory: 116268 KB
+Resident Pages: 29067
+Memory Areas: 22
+Minor Page Faults: 28794
+Major Page Faults: 0
+
+WARNING: Memory threshold exceeded!
+
+===== MEMORY SAMPLE 8 =====
+AXIOM OS - MEMORY MONITOR
+Group: 01
+
+Total RAM: 4002876 KB
+Free RAM: 2387312 KB
+Warning Threshold: 72 MB
+
+PROCESS MEMORY INFORMATION
+PID: 3025
+Process: memtest
+Virtual Memory: 133844 KB
+Resident Memory: 132652 KB
+Resident Pages: 33163
+Memory Areas: 22
+Minor Page Faults: 32890
+Major Page Faults: 0
+
+WARNING: Memory threshold exceeded!
+
