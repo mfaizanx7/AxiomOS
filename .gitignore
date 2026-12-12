@@ -74,3 +74,4 @@ venv/
 /kernel/axiomos-v3.config
 /kernel/axiomos-v4-working.config
 /kernel/axiomos-v5-prebuild.config
+/submission/
