@@ -55,7 +55,7 @@ Some validation checks overlap.
 |---|---|---|
 | Muhammad Faizan Khan | 242825 | Kernel, system calls and device driver |
 | Muhammad Asawar | 242723 | CPU scheduling |
-| Muhammad Abbas | 242703 | Memory management |
+| Muhammad Abbas | 242708 | Memory management |
 
 Role distribution is subject to instructor approval.
 
