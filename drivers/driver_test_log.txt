@@ -1,0 +1,38 @@
+
+====================================
+   AXIOM OS - DEVICE DRIVER TEST
+====================================
+
+[PASS] Open character device
+[PASS] IOCTL clear buffer
+[PASS] Initial byte count is zero
+[PASS] Write message to kernel buffer
+[PASS] IOCTL reports correct byte count
+[PASS] Read message from kernel buffer
+[PASS] Read/write data integrity
+[PASS] Buffer empty after reading
+[PASS] Non-blocking empty read returns EAGAIN
+[PASS] Full 2048-byte buffer capacity
+[PASS] Full buffer byte count
+[PASS] Full buffer returns ENOSPC
+[PASS] Clear full buffer
+[PASS] Invalid IOCTL returns ENOTTY
+
+--- Concurrent Writer Test ---
+[PASS] Concurrent writer 1
+[PASS] Concurrent writer 2
+[PASS] Concurrent byte count equals 1024
+[PASS] Concurrent data integrity
+
+--- Blocking Read Test ---
+[PASS] Reader waits while buffer is empty
+[PASS] Write wakes blocked reader
+[PASS] Blocking reader receives correct data
+[PASS] Final buffer is empty
+[PASS] Close character device
+
+====================================
+Total Tests: 23
+Passed: 23
+Failed: 0
+====================================

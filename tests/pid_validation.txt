@@ -1,0 +1,35 @@
+
+====================================
+   AXIOM OS - PID SYSCALL TEST
+====================================
+
+[PASS] Retrieve own process information
+[PASS] Own PID accuracy
+[PASS] Parent PID accuracy
+[PASS] UID accuracy
+
+--- Process Information ---
+PID: 3521
+Parent PID: 2200
+UID: 1000
+Process: pidtest
+Nice: 0
+Policy: 0
+
+--- Child Process Test ---
+[PASS] Retrieve child process information
+[PASS] Child PID accuracy
+[PASS] Child parent PID accuracy
+
+--- Error Handling ---
+[PASS] Zero PID returns EINVAL
+[PASS] Negative PID returns EINVAL
+[PASS] Nonexistent PID returns ESRCH
+[PASS] NULL pointer returns EINVAL
+[PASS] Invalid address returns EFAULT
+
+====================================
+Total Tests: 12
+Passed: 12
+Failed: 0
+====================================

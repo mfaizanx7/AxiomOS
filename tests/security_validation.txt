@@ -1,0 +1,6 @@
+AXIOM OS - SECURITY VALIDATION
+
+Current UID: 1000
+[PASS] Unauthorized access denied
+Target PID: 1
+Error: Permission denied
