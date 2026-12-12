@@ -1,0 +1,76 @@
+# Full Linux kernel source and build files
+/kernel/linux-*/
+/kernel/*.tar*
+/kernel/vmlinux
+/kernel/bzImage
+
+# Backups
+/backups/
+**/backup/
+*.backup
+*.bak
+*.original
+*.before_*
+*.old
+
+# Compiled files
+*.o
+*.ko
+*.mod
+*.mod.c
+*.cmd
+*.a
+*.so
+Module.symvers
+modules.order
+.tmp_versions/
+
+# Python cache
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Runtime logs
+*.log
+/tests/stress_results/
+
+# Compiled project executables
+/cli/axiomctl
+/cli/deviceconsole
+/tests/axiomtest
+/tests/axiomvalidate
+/tests/pidtest
+/tests/securitytest
+/scheduler/schedtest
+/scheduler/quantumtest
+/memory/memtest
+/drivers/drivertest
+
+# Credentials and local settings
+.env
+.env.*
+*.pem
+*.key
+
+# Temporary files
+*.tmp
+*.swp
+.DS_Store
+
+# Historical development versions
+**/backups/
+/docs/originals/
+/docs/v3-backup/
+*_before_*
+*_v1
+*_v2
+*_v3
+*_v1.*
+*_v2.*
+*_v3.*
+
+# Intermediate kernel configurations
+/kernel/axiomos-v3.config
+/kernel/axiomos-v4-working.config
+/kernel/axiomos-v5-prebuild.config
